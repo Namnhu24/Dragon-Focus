@@ -1,0 +1,2 @@
+# Allow dependency lifecycle scripts such as esbuild's binary installer.
+ignore-scripts=false
