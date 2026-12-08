@@ -1,5 +1,2 @@
-node_modules/
-dist/
-.env
-.DS_Store
-.supabase/
+# Install-script approval for esbuild is declared in frontend/package.json (allowScripts).
+ignore-scripts=false
