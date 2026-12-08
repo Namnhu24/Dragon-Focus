@@ -1,5 +1,4 @@
 [build]
-  base = "dragon-focus/frontend"
   publish = "dist"
   command = "npm run build"
 
