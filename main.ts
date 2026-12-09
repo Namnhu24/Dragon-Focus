@@ -1,19 +1,69 @@
-import { isSupabaseConfigured, supabase } from './lib/supabase';
-import { getGameState } from './lib/gameApi';
 import './style.css';
+import { isSupabaseConfigured, supabase } from './lib/supabase';
+import * as api from './lib/gameApi';
 
-const root = document.querySelector<HTMLDivElement>('#app')!;
-function render(message: string) { root.innerHTML = `<section class="panel"><div class="dragon">🐉</div><h1>Dragon Focus</h1><p>${message}</p><p class="muted">1 phút Focus hợp lệ = 1 Coin · Đảo mở tại 0 / 120 / 300 / 600 / 1.200 phút</p><a href="/prototype.html">Mở bản giao diện prototype</a></section>`; }
-async function boot() {
-  try {
-    if (!isSupabaseConfigured || !supabase) {
-      render('Website đã được build thành công nhưng chưa cấu hình Supabase. Hãy thêm VITE_SUPABASE_URL và VITE_SUPABASE_ANON_KEY trong Netlify → Site configuration → Environment variables.');
-      return;
-    }
-    const { data: { session } } = await supabase.auth.getSession();
-    if (!session) { render('Bạn chưa đăng nhập. Hãy cấu hình Supabase Auth và tích hợp màn hình đăng nhập trước khi chơi.'); return; }
-    const state = await getGameState();
-    render(`Đã kết nối Supabase. Tổng Focus hợp lệ: ${state.profile.total_focus_minutes} phút · Coin: ${state.wallet.coins}.`);
-  } catch (e) { render(`Chưa thể kết nối backend: ${e instanceof Error ? e.message : String(e)}`); }
+declare global { interface Window { DF?: unknown } }
+
+const app = document.querySelector<HTMLDivElement>('#app')!;
+const el = <K extends keyof HTMLElementTagNameMap>(tag: K, props: Partial<HTMLElementTagNameMap[K]> & { class?: string } = {}, ...kids: Array<Node | string>) => {
+  const n = document.createElement(tag);
+  const { class: cls, ...rest } = props as Record<string, unknown>;
+  if (cls) n.className = String(cls);
+  Object.assign(n, rest);
+  n.append(...kids);
+  return n;
+};
+
+/** Bridge used by /prototype.html when it runs inside this page (same origin). Every call is an RPC; the server is the authority. */
+function exposeBridge() {
+  window.DF = {
+    world: api.getWorld,
+    state: api.getGameState,
+    buyEgg: api.buyEgg, incubate: api.incubateEgg, hatch: api.hatchEgg,
+    place: api.placeBuilding, move: api.moveBuilding, upgrade: api.upgradeBuilding, recall: api.recallBuilding,
+    focus: { start: api.startFocus, heartbeat: api.heartbeatFocus, pause: api.pauseFocus, resume: api.resumeFocus, cancel: api.cancelFocus, complete: api.completeFocus },
+    explain: api.explainError,
+  };
 }
-boot();
+
+function showMessage(title: string, text: string) {
+  app.replaceChildren(el('main', { class: 'panel' }, el('div', { class: 'dragon', textContent: '🐉' }), el('h1', { textContent: title }), el('p', { class: 'muted', textContent: text }), el('a', { href: '/prototype.html', textContent: 'Chơi offline (dữ liệu chỉ lưu trên máy này)' })));
+}
+
+function showLogin(note = '') {
+  const email = el('input', { type: 'email', placeholder: 'Email', autocomplete: 'email', required: true });
+  const pass = el('input', { type: 'password', placeholder: 'Mật khẩu (ít nhất 8 ký tự)', autocomplete: 'current-password', minLength: 8, required: true });
+  const msg = el('p', { class: 'muted', role: 'status', textContent: note });
+  const run = async (mode: 'in' | 'up') => {
+    if (!supabase) return;
+    msg.textContent = 'Đang xử lý...';
+    const creds = { email: email.value.trim(), password: pass.value };
+    const { data, error } = mode === 'in' ? await supabase.auth.signInWithPassword(creds) : await supabase.auth.signUp(creds);
+    if (error) msg.textContent = error.message;
+    else if (mode === 'up' && !data.session) msg.textContent = 'Đã tạo tài khoản. Hãy mở email để xác nhận rồi đăng nhập.';
+  };
+  const form = el('form', { class: 'login' }, email, pass,
+    el('button', { type: 'submit', textContent: 'Đăng nhập' }),
+    el('button', { type: 'button', class: 'alt', textContent: 'Tạo tài khoản', onclick: () => void run('up') }), msg);
+  form.addEventListener('submit', (e) => { e.preventDefault(); void run('in'); });
+  app.replaceChildren(el('main', { class: 'panel' }, el('div', { class: 'dragon', textContent: '🐉' }), el('h1', { textContent: 'Dragon Focus' }), el('p', { class: 'muted', textContent: 'Đăng nhập để lưu tiến trình trên máy chủ. Coins, trứng, rồng và công trình đều được máy chủ kiểm tra.' }), form, el('a', { class: 'ghost', href: '/prototype.html', textContent: 'Chơi offline' })));
+}
+
+function showGame(userEmail: string) {
+  exposeBridge();
+  const bar = el('div', { class: 'bar' }, el('span', { textContent: userEmail }), el('button', { type: 'button', textContent: 'Đăng xuất', onclick: () => void supabase?.auth.signOut() }));
+  const frame = el('iframe', { class: 'game', src: '/prototype.html?online=1', title: 'Dragon Focus' });
+  app.replaceChildren(el('div', { class: 'host' }, bar, frame));
+}
+
+async function boot() {
+  if (!isSupabaseConfigured || !supabase) {
+    showMessage('Chưa cấu hình Supabase', 'Thêm VITE_SUPABASE_URL và VITE_SUPABASE_ANON_KEY trong Netlify Environment variables, rồi deploy lại.');
+    return;
+  }
+  const { data } = await supabase.auth.getSession();
+  if (data.session) showGame(data.session.user.email ?? 'Đã đăng nhập'); else showLogin();
+}
+
+void boot();
+supabase?.auth.onAuthStateChange((event) => { if (event === 'SIGNED_IN' || event === 'SIGNED_OUT') void boot(); });

@@ -51,8 +51,8 @@ nav button:hover{background:var(--alt)}nav button[aria-current=true]:hover{backg
 .clock{font:600 64px/1 Fredoka,sans-serif;text-align:center;margin:8px 0 12px;font-variant-numeric:tabular-nums}
 .presets{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.grid .card{text-align:center;margin:0}
-#msg{position:fixed;top:calc(54px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);z-index:12;max-width:92%}
-.toast{background:var(--gold);color:#34483C;border-radius:var(--r2);padding:8px 14px;font-weight:800;box-shadow:var(--sh);animation:pop .4s}
+#msg{position:fixed;top:calc(54px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);z-index:40;max-width:min(560px,calc(100vw - 24px))}
+.toast{background:var(--gold);color:#34483C;border-radius:var(--r2);padding:8px 14px;font-weight:800;box-shadow:var(--sh);animation:pop .4s;text-align:center;overflow-wrap:anywhere}
 .fx{position:fixed;left:50%;top:40%;transform:translateX(-50%);font:600 28px Fredoka,sans-serif;color:#fff;text-shadow:0 2px 0 #34483C,0 0 12px #E7C77A;z-index:50;pointer-events:none;animation:up 1.4s ease-out forwards}
 @keyframes up{to{transform:translate(-50%,-90px);opacity:0}}@keyframes pop{from{transform:scale(.8);opacity:0}}
 .sw{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.sw div{border-radius:var(--r1);padding:18px 4px 4px;font-size:11px;font-weight:800;color:#34483C;text-align:center}
@@ -93,6 +93,7 @@ nav button:hover{background:var(--alt)}nav button[aria-current=true]:hover{backg
 <button id="bb" aria-label="Xây dựng"></button>
 <aside id="sheet" aria-live="polite"><div class="grab" id="grab"></div><div class="sh"><h2 id="st"></h2><button class="x" id="sx" aria-label="Đóng">×</button></div><div id="body"></div></aside>
 <nav id="nav"></nav>
+<script src="dragon-art.js"></script>
 <script>
 const KEY='dragonfocus.v2';
 const I={fish:'<path d="M3 12c4-7 11-7 15 0-4 7-11 7-15 0zM18 12l3-4v8z"/>',coin:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/>',gem:'<path d="M6 4h12l4 6-10 11L2 10zM2 10h20"/>',leaf:'<path d="M5 19C5 9 11 5 20 4c0 9-4 15-14 15zM5 19l8-8"/>',clock:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/>',flame:'<path d="M12 3c1 4 5 6 5 11a5 5 0 01-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-4-1-6 1-10z"/>',home:'<path d="M3 11l9-8 9 8M5 10v10h14V10"/>',egg:'<path d="M12 3c4 0 7 6 7 11a7 7 0 01-14 0c0-5 3-11 7-11z"/>',sprout:'<path d="M12 21v-9M12 12c0-4-3-6-7-6 0 4 3 6 7 6zM12 14c0-3 2-5 6-5 0 3-2 5-6 5z"/>',bag:'<path d="M5 8h14l-1 12H6zM9 8a3 3 0 016 0"/>',box:'<path d="M3 7l9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4M12 11v10"/>',pal:'<circle cx="12" cy="12" r="9"/><circle cx="8" cy="10" r="1.2"/><circle cx="12" cy="7.5" r="1.2"/><circle cx="16" cy="10" r="1.2"/>',wheat:'<path d="M12 21V6M12 9c-3 0-4-2-4-4 3 0 4 2 4 4zM12 9c3 0 4-2 4-4-3 0-4 2-4 4zM12 14c-3 0-4-2-4-4M12 14c3 0 4-2 4-4"/>',berry:'<path d="M12 8c-4 0-6 3-6 6s3 7 6 7 6-4 6-7-2-6-6-6zM12 8V4M12 5c2-2 4-2 5-1"/>'};
@@ -142,7 +143,7 @@ function clean(r){try{if(!r)return def();const d=def(),now=Date.now();
 d.gold=num(r.gold,30);d.gems=num(r.gems);d.streak=num(r.streak);d.last=String(r.last||'');d.egg=num(r.egg);d.total=num(r.total);d.day=String(r.day||'');d.dayMin=num(r.dayMin);d.n=num(r.n);d.col=Math.min(num(r.col,now),now);d.keep=Array.isArray(r.keep)?r.keep:r.eco?[]:[['E',120],['V',300],['F',600],['M',1200]].filter(a=>d.total>=a[1]).map(a=>a[0]);ISL.forEach(i=>{if(d.keep.includes(i.id))i.need=0});d.ach=Array.isArray(r.ach)?r.ach.map(String):[];
 const OLD={wheat:'corn',berry:'fruit'},of=r.food||{},os=r.seeds||{};for(const k in CROP)d.food[k]=num(of[k]);d.food.corn+=num(of.wheat);d.food.fruit+=num(of.berry);d.gold+=num(os.wheat)*5+num(os.berry)*12;d.hlog=Array.isArray(r.hlog)?r.hlog.slice(-50):[];
 d.plots=[...Array(12).keys()].map(i=>{const p=r.plots&&r.plots[i];if(!p)return null;const c=OLD[p.c]||p.c;if(!CROP[c])return null;const a=Math.min(num(p.plantedAt||p.at,now),now);return{c,plantedAt:a,readyAt:Number.isFinite(p.readyAt)?Math.min(p.readyAt,a+CROP[c].min*6e4):a+CROP[c].min*6e4,harvestedAt:null}});
-const pc=v=>Number.isFinite(v)?Math.min(100,Math.max(0,v)):80;d.dragons=(Array.isArray(r.dragons)?r.dragons:[]).slice(0,MAXD).filter(x=>x&&EL[x.el]).map(x=>({id:num(x.id),el:x.el,name:clip(x.name),lv:Math.min(MLV,Math.max(1,num(x.lv,1))),xp:num(x.xp),r:Math.min(5,num(x.r)),eg:String(x.eg||'').slice(0,40),ev:Math.min(2,num(x.ev)),hu:pc(x.hu),ha:pc(x.ha),en:pc(x.en),t:Math.min(num(x.t,now),now),pet:num(x.pet),hab:String(x.hab||'')}));
+const pc=v=>Number.isFinite(v)?Math.min(100,Math.max(0,v)):80;d.dragons=(Array.isArray(r.dragons)?r.dragons:[]).slice(0,MAXD).filter(x=>x&&EL[x.el]).map(x=>({id:num(x.id),el:x.el,name:clip(x.name),lv:Math.min(MLV,Math.max(1,num(x.lv,1))),xp:num(x.xp),r:Math.min(5,num(x.r)),eg:String(x.eg||'').slice(0,40),sid:String(x.sid||'').slice(0,40),ev:Math.min(2,num(x.ev)),hu:pc(x.hu),ha:pc(x.ha),en:pc(x.en),t:Math.min(num(x.t,now),now),pet:num(x.pet),hab:String(x.hab||'')}));
 d.tasks=(Array.isArray(r.tasks)?r.tasks:[]).slice(0,200).filter(x=>x&&x.id).map(x=>({id:String(x.id).slice(0,40),name:String(x.name||'').slice(0,60),desc:String(x.desc||'').slice(0,200),pri:[1,2,3].includes(x.pri)?x.pri:2,cat:String(x.cat||'Khác').slice(0,20),target:num(x.target,25),done:!!x.done,doneAt:num(x.doneAt),created:num(x.created)}));
 d.sessions=(Array.isArray(r.sessions)?r.sessions:[]).slice(-300).filter(x=>x&&x.id).map(x=>({id:String(x.id).slice(0,40),task:String(x.task||'').slice(0,40),m:num(x.m),st:x.st==='done'?'done':'cancel',coins:num(x.coins),at:num(x.at)}));if(Array.isArray(r.b)){const L=[];r.b.forEach(x=>{if(!x||!BLD[x.t]||!x.id)return;const t=x.t,B=BLD[t],o={id:String(x.id).slice(0,40),t,x:x.x|0,y:x.y|0,r:x.r?1:0,lv:Math.min(B.max||1,Math.max(1,num(x.lv,1)))};if(B.uniq&&L.some(q=>q.t===t))return;if(B.lim&&L.filter(q=>q.t===t).length>=B.lim)return;if(L.length<120&&fits(L,t,o.x,o.y,o.r,d.total,'')==='')L.push(o)});d.b=L}else d.b=defB();
 const fc=d.b.filter(q=>q.t==='farm').length;d.plots=d.plots.slice(0,4*fc);while(d.plots.length<4*fc)d.plots.push(null);d.ul=r.ul===undefined?ISL.filter(i=>d.total>=i.need).length:num(r.ul);
@@ -188,12 +189,12 @@ sell(c){if(S.food[c]<10)return;const g=Math.floor(CROP[c].seed*.4);S.food[c]-=10
 gemfood(){if(S.gems<10)return;if(used()+5>storeCap()){msg='Kho đầy.';return}S.gems-=10;S.food.magic+=5},
 plant(i,c){i=+i;const p=CROP[c];if(!p||S.plots[i]!==null||S.gold<p.seed)return;S.gold-=p.seed;const n=Date.now();S.plots[i]={c,plantedAt:n,readyAt:n+p.min*6e4,harvestedAt:null}},
 harvest(i){i=+i;const p=S.plots[i];if(!ready(p))return;const f=S.b.filter(x=>x.t==='farm')[i>>2],y=yld(f?f.lv:1);if(used()+y>storeCap()){msg='Kho đầy. Nâng cấp kho, cho rồng ăn hoặc bán bớt.';fx('Kho đầy');return}p.harvestedAt=Date.now();S.hlog=[...S.hlog,p].slice(-50);S.food[p.c]+=y;S.plots[i]=null;fx('+'+y+' '+CROP[p.c].n,'farm',i>>2)},
-feed(id,c){const d=gd(id);if(!d||!CROP[c])return;care(d);const ok=EL[d.el][3],hint=ok.map(k=>CROP[k].n).join(', ');if(!ok.includes(c)){msg=d.name+' không ăn '+CROP[c].n+'. Hãy thử: '+hint+'.';return}if(S.food[c]<1){msg='Kho hết '+CROP[c].n+'. Trồng thêm ở Farms.';return}if(d.hu>=90){msg=d.name+' đang no, quay lại khi độ no dưới 90.';return}S.food[c]--;d.hu=Math.min(100,d.hu+20);d.ha=Math.min(100,d.ha+6);msg='';gain(d,CROP[c].xp)},
-pet(id){const d=gd(id);if(!d)return;care(d);if(Date.now()-d.pet<36e5){msg='Vừa được vuốt ve, quay lại sau ít phút.';return}d.pet=Date.now();d.ha=Math.min(100,d.ha+10);gain(d,3)},
+feed(id,c){const d=gd(id);if(!d||!CROP[c])return;care(d);const ok=EL[d.el][3],hint=ok.map(k=>CROP[k].n).join(', ');if(!ok.includes(c)){msg=d.name+' không ăn '+CROP[c].n+'. Hãy thử: '+hint+'.';return}if(S.food[c]<1){msg='Kho hết '+CROP[c].n+'. Trồng thêm ở Farms.';return}if(d.hu>=90){msg=d.name+' đang no, quay lại khi độ no dưới 90.';return}S.food[c]--;dact(d,'eat',3900,CROP[c][7]);d.hu=Math.min(100,d.hu+20);d.ha=Math.min(100,d.ha+6);msg='';gain(d,CROP[c].xp)},
+dpv(id,v){const d=gd(id);if(d&&['eat','sleep','fire','fly'].includes(v))dact(d,v,4200,'#E8504A')},pet(id){const d=gd(id);if(!d)return;care(d);if(Date.now()-d.pet<36e5){msg='Vừa được vuốt ve, quay lại sau ít phút.';return}d.pet=Date.now();d.ha=Math.min(100,d.ha+10);setTimeout(dref,9e4+300);gain(d,3)},
 pick(id){dsel=+id;evc=false},back(){dsel=0},rename(id){const d=gd(id);if(d)d.name=clip($('#dn').value)},
 home(id,h){const d=gd(id);if(d&&room(h)>0)d.hab=h},
 askev(){evc=true},noev(){evc=false},
-evolve(id){const d=gd(id);if(!d||!evc||d.ev>1||d.lv<EVL[d.ev])return;d.ev++;evc=false;msg=d.name+' đã tiến hóa thành '+STG[d.ev]+'!';fx('Tiến hóa!');flash();const o=document.createElement('div');o.style.cssText='position:fixed;inset:0;z-index:40;display:grid;place-items:center;pointer-events:none';o.innerHTML=`<div class="burst"></div><div class="pop" style="width:260px">${pic(d.el,d.ev)}</div>`;document.body.appendChild(o);setTimeout(()=>o.remove(),2200)},
+evolve(id){const d=gd(id);if(!d||!evc||d.ev>1||d.lv<EVL[d.ev])return;d.ev++;evc=false;dact(d,'fly',4000);msg=d.name+' đã tiến hóa thành '+STG[d.ev]+'!';fx('Tiến hóa!');flash();const o=document.createElement('div');o.style.cssText='position:fixed;inset:0;z-index:40;display:grid;place-items:center;pointer-events:none';o.innerHTML=`<div class="burst"></div><div class="pop" style="width:260px">${pic(d.el,d.ev,'100%',d,{action:'fly'})}</div>`;document.body.appendChild(o);setTimeout(()=>o.remove(),2200)},
 collect(){const g=pending();if(g<1)return;S.gold+=g;S.col=Date.now();fx('+'+g+' Coins','castle')},
 theme(){const r=document.documentElement,d=r.dataset.theme==='dark'||(!r.dataset.theme&&matchMedia('(prefers-color-scheme:dark)').matches);r.dataset.theme=d?'light':'dark'}
 };
@@ -228,16 +229,30 @@ const tree=(x,y,s=1)=>`<g transform="translate(${x} ${y}) scale(${s})"><rect x="
 function shape(el,ev){const[,c,l]=EL[el],hot=el==='fire',a=hot?'#FFB02E':l;
 const tip=hot?'M-24-12q-10-10 0-22q0 8 6 10q6 8-6 12z':el==='water'?'M-22-8l-12-12q0 14 4 18z':el==='storm'?'M-22-8l-10-8h6l-6-12 14 12h-6z':el==='ice'||el==='light'?'M-24-24l7 10-7 9-7-9z':'M-24-8q-14-4-8-18q12 4 8 18z';
 return `${ev?`<path d="M-6-18Q${-18-ev*8} ${-34-ev*8} ${-24-ev*6}-22q8-2 8 5q6-3 10 4z" fill="${a}" stroke="${c}" stroke-width="2"/>`:''}<path d="M-8-4q-16 4-17-10" stroke="${c}" stroke-width="6" fill="none" stroke-linecap="round"/><path d="${tip}" fill="${a}"/><ellipse cx="-7" cy="1" rx="6" ry="4" fill="${c}"/><ellipse cx="9" cy="1" rx="6" ry="4" fill="${c}"/><ellipse cy="-10" rx="12" ry="12" fill="${c}"/><ellipse cx="3" cy="-8" rx="7" ry="9" fill="${l}"/><path d="M-3-35q-9-${6+ev*5}-1-${11+ev*5}q0 8 8 9M13-35q10-${5+ev*5} 5-${12+ev*5}q-2 8-11 9" fill="#F4E3C1"/><ellipse cx="5" cy="-27" rx="14" ry="12" fill="${c}"/><path d="M2-37q-6-8 2-14q0 6 5 6q3 6-2 9z" fill="${a}"/><ellipse cx="1" cy="-28" rx="3" ry="4" fill="#3A1F14"/><ellipse cx="12" cy="-28" rx="3" ry="4" fill="#3A1F14"/><path d="M2-30h.1M13-30h.1" stroke="#fff" stroke-width="2" stroke-linecap="round"/><path d="M4-21q4 4 8 0" stroke="#3A1F14" stroke-width="1.5" fill="none"/>`}
-const pic=(el,ev,w='100%')=>`<svg viewBox="-40 -60 66 68" width="${w}" height="${w==='100%'?120:w}" role="img" aria-label="Rồng ${EL[el][0]} ${STG[ev]}"><g transform="scale(${.78+ev*.11})">${shape(el,ev)}</g></svg>`;
-function dragon(d,x,y){return `<g class="dr" data-open="dragons" transform="translate(${x} ${y}) scale(${.7+(d.ev||0)*.18})" style="cursor:pointer"><title>${d.name}</title><g class="bob" style="animation-delay:${d.id%4*.4}s">${shape(d.el,d.ev||0)}</g></g>`}
+/* ---- Dragon animations (DragonArt): idle breathing always; eat/sleep/fire/fly come from game events ---- */
+const DACT={};
+const HAS_ART=()=>typeof DragonArt!=='undefined';
+function dproj(d){const h=Math.max(0,Date.now()-(d.t||Date.now()))/36e5,low=Math.max(0,h-Math.max(0,(d.hu==null?80:d.hu)-40)/3);return{hu:Math.max(0,(d.hu==null?80:d.hu)-3*h),ha:Math.max(0,(d.ha==null?80:d.ha)-low),en:Math.min(100,(d.en==null?100:d.en)+5*h)}}
+function dopt(d){const n=Date.now(),t=DACT[d.id],p=dproj(d),o={rar:d.r|0,id:d.id};
+ if(t&&t.u>n){o.action=t.a;if(t.food)o.food=t.food}
+ else{if(t)delete DACT[d.id];const hr=new Date().getHours();o.action=(p.en<25||hr>=23||hr<5)?'sleep':'idle';o.mood=DragonArt.moodFrom({loved:d.pet&&n-d.pet<9e4,en:p.en,hu:p.hu,ha:p.ha})}
+ return o}
+function dref(){renderMap();if(tab==='dragons'&&!/INPUT|SELECT|TEXTAREA/.test((document.activeElement||{}).tagName||''))renderPanel()}
+function dact(d,a,ms,food){DACT[d.id]={a,u:Date.now()+ms,food};setTimeout(dref,ms+150)}
+const pic=(el,ev,w='100%',d,raw)=>{if(!HAS_ART())return `<svg viewBox="-40 -60 66 68" width="${w}" height="${w==='100%'?120:w}" role="img" aria-label="Rồng ${EL[el][0]} ${STG[ev]}"><g transform="scale(${.78+ev*.11})">${shape(el,ev)}</g></svg>`;
+ const o=Object.assign(d?dopt(d):{},raw||{});if(w!=='100%')o.anim=false;o.size=w;
+ return DragonArt.svg(el,ev,o).replace('<svg ','<svg style="max-height:150px;display:block;margin:0 auto" ')};
+function dragon(d,x,y,anim){if(!HAS_ART())return `<g class="dr" data-open="dragons" transform="translate(${x} ${y}) scale(${.7+(d.ev||0)*.18})" style="cursor:pointer"><title>${d.name}</title><g class="bob" style="animation-delay:${d.id%4*.4}s">${shape(d.el,d.ev||0)}</g></g>`;
+ const o=dopt(d);if(anim===false)o.anim=false;
+ return `<g class="dr" data-open="dragons" transform="translate(${x} ${y}) scale(${.2+(d.ev||0)*.04})" style="cursor:pointer"><title>${d.name}</title>${DragonArt.g(d.el,d.ev||0,o)}</g>`}
 let dsel=0,evc=false;
 const gd=id=>S.dragons.find(x=>x.id==id),habs=()=>S.b.filter(x=>x.t==='habitat'),room=h=>{const b=habs().find(x=>x.id===h);return b?2+b.lv-S.dragons.filter(d=>d.hab===h).length:0};
 function care(d){const n=Date.now(),h=Math.max(0,n-d.t)/36e5,low=Math.max(0,h-Math.max(0,d.hu-40)/3);d.hu=Math.max(0,d.hu-3*h);d.ha=Math.max(0,d.ha-low);d.en=Math.min(100,d.en+5*h);d.t=n}
-function gain(d,x){fx('+'+x+' XP');if(d.lv>=MLV)return;d.xp+=x;while(d.lv<MLV&&d.xp>=need(d.lv)){d.xp-=need(d.lv);d.lv++;fx('Lên cấp '+d.lv);party();AU.play('lvl');lvEv(d)}}
+function gain(d,x){fx('+'+x+' XP');if(d.lv>=MLV)return;d.xp+=x;while(d.lv<MLV&&d.xp>=need(d.lv)){d.xp-=need(d.lv);d.lv++;fx('Lên cấp '+d.lv);party();dact(d,'fire',3700);AU.play('lvl');lvEv(d)}}
 const meter=(n,v,t=Math.round(v))=>`<div class="row mut">${n}<b>${t}</b></div><div class="bar"><i style="width:${Math.min(100,v)}%"></i></div>`;
 function dragView(){S.dragons.forEach(d=>{care(d);if(!habs().some(b=>b.id===d.hab)){const b=habs().find(b=>room(b.id)>0);d.hab=b?b.id:''}});const d=gd(dsel);
-if(!d)return (S.dragons.length?`<div class="grid">${S.dragons.map(d=>`<button class="card dcard" data-a="pick" data-i="${d.id}">${pic(d.el,d.ev)}<b>${d.name}</b><div class="mut">${STG[d.ev]}, cấp ${d.lv}</div></button>`).join('')}</div>`:'<div class="card mut">Chưa có rồng. Mua trứng ở Market rồi ấp trong Hatchery.</div>')+`<h2>Bộ sưu tập</h2>`+Object.entries(EL).map(([k,e])=>`<div class="card"><div class="row"><b>Rồng ${e[0]} (${e[4]})</b><span class="mut">${S.dragons.some(d=>d.el===k)?'Đã có':'Chưa có'}</span></div><div class="stages">${[0,1,2].map(i=>pic(k,i,72)).join('')}</div><div class="mut">Ăn: ${e[3].map(c=>CROP[c].n).join(', ')}</div></div>`).join('');
-const e=EL[d.el],nx=EVL[d.ev];return `<button class="btn alt" data-a="back">Tất cả rồng</button><div class="card" style="margin-top:8px">${pic(d.el,d.ev)}<div class="row"><input id="dn" value="${d.name}" maxlength="20" aria-label="Tên rồng"><button class="btn" data-a="rename" data-i="${d.id}">Đặt tên</button></div><div class="mut">Mã #${d.id}, hệ ${e[0]} (${e[4]}), ${EGGS[d.r].rar}, ${STG[d.ev]} cấp ${d.lv}. Thu nhập x${BOOST[d.ev]}.</div>${meter('No',d.hu)}${meter('Vui',d.ha)}${meter('Năng lượng',d.en)}${meter('XP',d.lv>=MLV?100:d.xp/need(d.lv)*100,d.lv>=MLV?'Tối đa':d.xp+'/'+need(d.lv))}<button class="btn alt" data-a="pet" data-i="${d.id}">Vuốt ve</button></div>
+if(!d)return (S.dragons.length?`<div class="grid">${S.dragons.map(d=>`<button class="card dcard" data-a="pick" data-i="${d.id}">${pic(d.el,d.ev,'100%',d)}<b>${d.name}</b><div class="mut">${STG[d.ev]}, cấp ${d.lv}</div></button>`).join('')}</div>`:'<div class="card mut">Chưa có rồng. Mua trứng ở Market rồi ấp trong Hatchery.</div>')+`<h2>Bộ sưu tập</h2>`+Object.entries(EL).map(([k,e])=>`<div class="card"><div class="row"><b>Rồng ${e[0]} (${e[4]})</b><span class="mut">${S.dragons.some(d=>d.el===k)?'Đã có':'Chưa có'}</span></div><div class="stages">${[0,1,2].map(i=>pic(k,i,72)).join('')}</div><div class="mut">Ăn: ${e[3].map(c=>CROP[c].n).join(', ')}</div></div>`).join('');
+const e=EL[d.el],nx=EVL[d.ev];return `<button class="btn alt" data-a="back">Tất cả rồng</button><div class="card" style="margin-top:8px">${pic(d.el,d.ev,'100%',d)}<div class="row"><input id="dn" value="${d.name}" maxlength="20" aria-label="Tên rồng"><button class="btn" data-a="rename" data-i="${d.id}">Đặt tên</button></div><div class="mut">Mã #${d.id}, hệ ${e[0]} (${e[4]}), ${EGGS[d.r].rar}, ${STG[d.ev]} cấp ${d.lv}. Thu nhập x${BOOST[d.ev]}.</div>${meter('No',d.hu)}${meter('Vui',d.ha)}${meter('Năng lượng',d.en)}${meter('XP',d.lv>=MLV?100:d.xp/need(d.lv)*100,d.lv>=MLV?'Tối đa':d.xp+'/'+need(d.lv))}<button class="btn alt" data-a="pet" data-i="${d.id}">Vuốt ve</button><div class="mut" style="margin-top:8px">Xem hoạt ảnh</div><div class="row">${[['eat','Ăn'],['sleep','Ngủ'],['fire','Phun'],['fly','Bay']].map(a=>`<button class="btn alt" data-a="dpv" data-i="${d.id}" data-v="${a[0]}">${a[1]}</button>`).join('')}</div></div>
 <div class="card"><b>Cho ăn</b><div class="mut">Thích: ${e[3].map(c=>CROP[c].n).join(', ')}</div><div class="row">${ALL.map(c=>`<button class="btn ${e[3].includes(c)?'gold':'alt'}" data-a="feed" data-i="${d.id}" data-v="${c}">${CROP[c].n} (${S.food[c]})</button>`).join('')}</div></div>
 <div class="card"><b>Tiến hóa</b><div class="stages">${[0,1,2].map(i=>`<div style="opacity:${i>d.ev?.45:1}">${pic(d.el,i,72)}<div class="mut">${STG[i]}: x${BOOST[i]}</div></div>`).join('')}</div>${d.ev>1?'<div class="mut">Đã trưởng thành.</div>':evc?`<div>Tiến hóa ${d.name} thành ${STG[d.ev+1]}?</div><button class="btn gold" data-a="evolve" data-i="${d.id}">Tiến hóa</button> <button class="btn alt" data-a="noev">Để sau</button>`:`<button class="btn" data-a="askev" ${d.lv>=nx?'':'disabled'}>${d.lv>=nx?'Tiến hóa':'Cần cấp '+nx}</button>`}</div>
 <div class="card"><b>Habitat</b><div class="row">${habs().map((b,i)=>`<button class="btn ${d.hab===b.id?'':'alt'}" data-a="home" data-i="${d.id}" data-v="${b.id}" ${d.hab!==b.id&&room(b.id)<1?'disabled':''}>Habitat ${i+1} (${2+b.lv-room(b.id)}/${2+b.lv})</button>`).join('')}</div></div>`}
@@ -319,7 +334,7 @@ function eggTick(){const n=Date.now();document.querySelectorAll('[data-hb]').for
 function reveal(d){const o=document.createElement('div');o.style.cssText='position:fixed;inset:0;z-index:60;display:grid;place-items:center;background:rgba(52,72,60,.7);text-align:center;color:#F8F5EC';const E=EGGS[d.r];
 o.innerHTML=`<div><div id="rvb" class="shake">${eggSVG(d.r,120)}</div><h2 id="rvt" style="margin-top:8px">Trứng đang rung...</h2></div>`;document.body.appendChild(o);
 setTimeout(()=>{const b=o.querySelector('#rvb'),t=o.querySelector('#rvt');if(b){b.innerHTML=eggSVG(d.r,120,.9);b.className='';t.textContent='Vỏ trứng nứt ra!'}},1300);
-setTimeout(()=>{o.innerHTML=`<div style="position:relative"><div class="burst"></div><svg viewBox="-40 -60 66 68" width="220" class="pop">${dragon(d,0,0)}</svg><h2>${d.name}</h2><p>${E.rar} · hệ ${EL[d.el][0]}</p><button class="btn gold" id="rvx">Tuyệt vời</button></div>`;o.querySelector('#rvx').onclick=()=>o.remove();fx('Rồng mới!')},2400)}
+setTimeout(()=>{o.innerHTML=`<div style="position:relative"><div class="burst"></div><div class="pop" style="width:240px;margin:0 auto">${pic(d.el,d.ev||0,'240px',d,{action:'fly'})}</div><h2>${d.name}</h2><p>${E.rar} · hệ ${EL[d.el][0]}</p><button class="btn gold" id="rvx">Tuyệt vời</button></div>`;o.querySelector('#rvx').onclick=()=>o.remove();fx('Rồng mới!')},2400)}
 const eggP=()=>`<div class="row" style="margin-bottom:10px"><button class="btn alt" data-tab="market">← Chợ</button><button class="btn alt" data-tab="hatchery">Hatchery</button><span class="mut">${S.gold} Coins</span></div>`+EGGS.map((e,i)=>`<div class="card"><div style="display:flex;gap:10px;align-items:center"><div style="flex:none">${eggSVG(i,56)}</div><div><b>${e.n}</b> <span class="mut">${e.rar}</span><div class="mut">${e.d}</div><div class="mut">Ấp ${fmtMin(e.min)}</div></div></div><div class="mut" style="margin:6px 0">${Object.keys(e.odds).map(k=>EL[k][0]+' '+e.odds[k]+'%').join(' · ')}</div><button class="btn" data-a="buyegg" data-v="${i}" ${S.gold>=e.price?'':'disabled'}>Mua ${e.price} Coins</button></div>`).join('');
 function hatchP(){const now=Date.now(),inc=S.eggs.filter(x=>x.s&&!x.h).sort((a,b)=>a.s-b.s),sl=S.hl+1;
 let h=`<div class="row" style="margin-bottom:10px"><button class="btn alt" data-tab="eggs">Egg Market</button><span class="mut">Cấp ${S.hl} · ${inc.length}/${sl} ổ</span></div>`;
@@ -357,7 +372,7 @@ if(ok)S.b.filter(b=>b.x>=I.x&&b.x<I.x+I.w&&b.y>=I.y&&b.y<I.y+I.h).forEach(b=>{co
 s+=it.sort((a,b)=>a.k-b.k).map(z=>z.s).join('');
 if(!ok)s+=`<rect x="${cx-62}" y="${cy-13}" width="124" height="26" rx="13" fill="#F8F5EC" opacity=".95"/><text x="${cx}" y="${cy+5}" text-anchor="middle" font-size="13" font-weight="800" fill="#34483C">Cần ${I.need} phút Focus</text>`;
 s+='</g>'});
-const hs=S.b.filter(x=>x.t==='habitat');S.dragons.slice(0,12).forEach((d,i)=>{let g=[4,6];if(hs.length){const h=hs.find(b=>b.id===d.hab)||hs[i%hs.length],k=(i/hs.length|0)%3;g=[h.x+1+(k-1)*.9,h.y+2.6+(k%2)*.3]}const p=P(g[0],g[1]);s+=dragon(d,p[0],p[1])});
+const hs=S.b.filter(x=>x.t==='habitat');S.dragons.slice(0,12).forEach((d,i)=>{let g=[4,6];if(hs.length){const h=hs.find(b=>b.id===d.hab)||hs[i%hs.length],k=(i/hs.length|0)%3;g=[h.x+1+(k-1)*.9,h.y+2.6+(k%2)*.3]}const p=P(g[0],g[1]);s+=dragon(d,p[0],p[1],i<6)});
 return s+bubSVG()+'<g id="gh" pointer-events="none"></g></svg>'}
 const tabsHdr=()=>`<div class="row" style="margin-bottom:10px"><button class="btn ${tab==='shop'?'':'alt'}" data-tab="shop">Xây dựng</button><button class="btn ${tab==='islands'?'':'alt'}" data-tab="islands">Các đảo</button><span class="mut">${S.gold} Coins</span></div>`;
 function shopP(){let h=tabsHdr();[['Công trình',['habitat','farm','warehouse','tower','market']],['Trang trí',['tree','flower','lantern','fountain','fence','rock','pond']]].forEach(g=>{h+=`<b>${g[0]}</b>`+g[1].map(t=>{const B=BLD[t],c=cnt(t),why=B.isle&&!unlocked(B.isle)?'Cần mở '+ISL.find(i=>i.id===B.isle).n:B.lim&&c>=B.lim?'Đã đạt giới hạn':S.gold<B.cost?'Không đủ Coins':'';return `<div class="card"><div class="row"><b>${B.n}</b><span class="mut">${B.w}×${B.h} · ${B.cost} Coins</span></div><div class="mut">${B.f}${B.lim?' Đang có '+c+'/'+B.lim+'.':''}</div><button class="btn" style="margin-top:6px" data-a="place" data-v="${t}" ${why?'disabled':''}>${why||'Đặt lên đảo'}</button></div>`}).join('')});return h}
@@ -513,6 +528,84 @@ let PV=null;
 
 recover();
 render();$('#load')?.remove();setInterval(tick,1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick()});
+</script>
+<script>
+/* ===== Online bridge: active only when this page runs inside the Dragon Focus host (window.parent.DF). =====
+   Opened on its own (/prototype.html) nothing below runs and the game stays fully offline / localStorage.
+   Online, the SERVER is the authority for: focus time + Coins, eggs, hatchery, dragons (identity) and buildings.
+   Still local-only (not yet on the server): farm, market, dragon feeding/leveling, tasks, achievements. */
+(()=>{
+const DF=(()=>{try{return window.parent!==window?window.parent.DF:null}catch(e){return null}})();
+if(!DF)return;
+const EK=['common','uncommon','rare','epic','legendary','mythical'];
+let off=0,busy=false;
+const local=iso=>Date.parse(iso)-off;                       // server instant -> this browser's clock (display only)
+const say=t=>{msg=t;render()};
+function applyCatalog(c){                                    // numbers shown in the UI come from the server config
+  EK.forEach((k,i)=>{const e=c.eggs[k];if(e){EGGS[i].price=e.price;EGGS[i].min=e.minutes;EGGS[i].odds=e.odds}});
+  for(const k in c.buildings){const B=BLD[k],s=c.buildings[k];if(!B)continue;B.cost=s.cost;if(s.max)B.max=s.max;if(s.up)B.up=s.up;if(s.lim)B.lim=s.lim}
+  c.islands.forEach(s=>{const I=ISL.find(i=>i.id===s.key);if(I)I.need=s.need});
+  (c.buildings.hatchery.ups||[]).forEach((v,i)=>{HUP[i+1]=v});
+}
+function mapWorld(w){
+  off=Date.parse(w.server_now)-Date.now();
+  S.gold=w.coins;S.total=w.total_focus_minutes;
+  S.b=w.buildings.map(b=>({id:b.id,t:b.type,x:b.grid_x,y:b.grid_y,r:b.rotated?1:0,lv:b.level}));
+  const ha=S.b.find(b=>b.t==='hatchery');S.hl=ha?ha.lv:1;
+  const fc=S.b.filter(b=>b.t==='farm').length;S.plots=S.plots.slice(0,4*fc);while(S.plots.length<4*fc)S.plots.push(null);
+  S.eggs=w.eggs.map(e=>{const inc=e.status==='incubating';return{id:e.id,t:EK.indexOf(e.egg_type),at:Date.parse(e.purchased_at),s:inc?local(e.hatch_started_at):0,r:inc?local(e.hatch_ready_at):0,h:0}});
+  const old=new Map(S.dragons.filter(d=>d.sid).map(d=>[d.sid,d]));   // keep local-only stats (hunger, level...) per server dragon id
+  S.dragons=w.dragons.map((d,i)=>Object.assign(old.get(d.id)||{lv:d.level,xp:d.xp,ev:d.evolution,hu:80,ha:80,en:100,t:Date.now(),pet:0,hab:'',name:d.name},{id:i+1,sid:d.id,el:d.species,r:EK.indexOf(d.rarity),eg:d.egg_id}));
+  S.n=S.dragons.length;S.ul=ISL.filter(i=>S.total>=i.need).length;
+}
+function mapFocus(st){
+  S.gems=st.wallet.gems;S.streak=st.profile.streak;
+  const f=st.focus,prev=S.timer;
+  S.timer=f?{id:f.id,task:prev&&prev.id===f.id?prev.task:'',m:f.planned_seconds/60,acc:f.elapsed_ms,last:Date.now(),run:f.state==='running'}:null;
+}
+async function sync(){const r=await Promise.all([DF.world(),DF.state()]);applyCatalog(r[0].catalog);mapWorld(r[0]);mapFocus(r[1])}
+
+/* ---- eggs / hatchery / buildings: one RPC per action, then re-read the whole world ---- */
+const act=(name,fn)=>{A[name]=async(...a)=>{if(busy)return;busy=true;try{await fn(...a)}catch(e){msg=DF.explain(e)}busy=false;try{await sync()}catch(e){}save(false);render()}};
+act('buyegg',async k=>{const i=+k;await DF.buyEgg(EK[i]);msg='Đã mua '+EGGS[i].n+'. Đặt vào ổ ở Hatchery.';fx('-'+EGGS[i].price)});
+act('incubate',async id=>{await DF.incubate(id)});
+act('hatchegg',async id=>{const r=await DF.hatch(id);const d=r.dragon;setTimeout(()=>reveal({id:0,el:d.species,r:EK.indexOf(d.rarity),name:d.name,lv:1,xp:0,ev:0}),0)});
+act('upgrade',async()=>{const h=S.b.find(b=>b.t==='hatchery');if(h){await DF.upgrade(h.id);fx('Hatchery cấp '+(h.lv+1))}});
+act('upb',async i=>{const b=S.b.find(x=>x.id===i);if(!b)return;if(b.t==='farm'){msg='Nâng cấp Farm cần kho thức ăn trên máy chủ (module sau).';return}await DF.upgrade(i);fx('Cấp '+(b.lv+1))});
+act('recall',async i=>{await DF.recall(i);tab=null;msg='Đã thu hồi công trình (hoàn 50% giá).'});
+act('confirm',async()=>{if(!bm)return;const m=bm;if(m.id)await DF.move(m.id,m.x,m.y,!!m.r);else await DF.place(m.t,m.x,m.y,!!m.r);bm=null;tab=null;msg=m.id?'Đã lưu vị trí.':'Đã xây '+BLD[m.t].n+'.'});
+const LOCKED='Nông trại, chợ và thu nhập rồng chưa nối với máy chủ nên đang khóa ở chế độ online. Coins hiện chỉ đến từ Focus đã được máy chủ xác minh.';
+const _rp=renderPanel;renderPanel=function(){_rp();const b=document.querySelector('#body');if(!b)return;const lk=b.querySelectorAll('[data-a="plant"],[data-a="sell"],[data-a="collect"]');lk.forEach(x=>{x.disabled=true;x.title='Chưa nối máy chủ'});if(lk.length&&!b.querySelector('[data-lock]'))b.insertAdjacentHTML('afterbegin','<div class="card mut" data-lock>'+LOCKED+'</div>')};
+['sell','plant','collect'].forEach(n=>{A[n]=()=>say('Nông trại, chợ và thu nhập rồng chưa nối với máy chủ (module sau). Coins hiện chỉ đến từ Focus đã được máy chủ xác minh.')});
+
+/* ---- focus: the server clock decides what counts; this page only displays ---- */
+A.start=async m=>{m=Math.floor(+m);if(S.timer||busy||!(m>=1&&m<=180))return;busy=true;try{const f=await DF.focus.start(m,null);S.timer={id:f.id,task:S.tasks.some(x=>x.id===sel&&!x.done)?sel:'',m,acc:f.elapsed_ms,last:Date.now(),run:true};msg=''}catch(e){msg=DF.explain(e)}busy=false;save(false);render()};
+A.pause=async()=>{const t=S.timer;if(!t||!t.run||busy)return;busy=true;try{const f=await DF.focus.pause(t.id);t.acc=f.elapsed_ms;t.run=false}catch(e){msg=DF.explain(e)}busy=false;save(false);render()};
+A.resume=async()=>{const t=S.timer;if(!t||t.run||busy)return;busy=true;try{const f=await DF.focus.resume(t.id);t.acc=f.elapsed_ms;t.last=Date.now();t.run=f.state==='running'}catch(e){msg=DF.explain(e)}busy=false;save(false);render()};
+A.giveup=async()=>{const t=S.timer;if(!t||busy)return;busy=true;try{await DF.focus.cancel(t.id);S.sessions.push({id:t.id,task:t.task,m:Math.floor(t.acc/6e4),st:'cancel',coins:0,at:Date.now()});S.timer=null;msg='Đã hủy phiên: phần chưa hoàn thành không được thưởng.'}catch(e){msg=DF.explain(e)}busy=false;save(false);render()};
+finish=async function(){
+  const t=S.timer;if(!t||busy)return;busy=true;
+  try{
+    try{await DF.focus.heartbeat(t.id)}catch(e){}            // so the server counts right up to now
+    const r=await DF.focus.complete(t.id);
+    if(!S.sessions.some(x=>x.id===t.id))S.sessions.push({id:t.id,task:t.task,m:r.credited_minutes,st:'done',coins:r.coins_awarded,at:Date.now()});
+    S.timer=null;S.gold=r.coins;S.total=r.total_focus_minutes;S.streak=r.streak;
+    msg='Xong '+r.credited_minutes+' phút: +'+r.coins_awarded+' Coins (máy chủ đã xác nhận).';fx('+'+r.coins_awarded+' Coins');setTimeout(party,100);AU.play('done');
+  }catch(e){
+    if(e&&e.code==='not_finished'){t.acc=Math.max(0,t.m*6e4-3000);t.last=Date.now()}   // server clock not there yet: wait a few seconds and ask again
+    else{if(e&&(e.code==='invalid_state'||e.code==='not_found'))S.timer=null;msg=DF.explain(e)}
+  }
+  busy=false;try{await sync()}catch(e){}save(false);render();
+};
+setInterval(async()=>{const t=S.timer;if(!t||!t.run||busy)return;try{const f=await DF.focus.heartbeat(t.id);if(S.timer&&S.timer.id===f.id){S.timer.acc=f.elapsed_ms;S.timer.last=Date.now();S.timer.run=f.state==='running'}}catch(e){}},15000);
+
+(async()=>{
+  msg='Đang đồng bộ với máy chủ...';render();
+  try{await sync();msg=''}catch(e){msg='Không kết nối được máy chủ: '+DF.explain(e)}
+  save(false);render();
+  if(S.timer&&S.timer.run&&S.timer.acc>=S.timer.m*6e4)finish();
+})();
+})();
 </script>
 </body>
 </html>
