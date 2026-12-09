@@ -142,7 +142,7 @@ function clean(r){try{if(!r)return def();const d=def(),now=Date.now();
 d.gold=num(r.gold,30);d.gems=num(r.gems);d.streak=num(r.streak);d.last=String(r.last||'');d.egg=num(r.egg);d.total=num(r.total);d.day=String(r.day||'');d.dayMin=num(r.dayMin);d.n=num(r.n);d.col=Math.min(num(r.col,now),now);d.keep=Array.isArray(r.keep)?r.keep:r.eco?[]:[['E',120],['V',300],['F',600],['M',1200]].filter(a=>d.total>=a[1]).map(a=>a[0]);ISL.forEach(i=>{if(d.keep.includes(i.id))i.need=0});d.ach=Array.isArray(r.ach)?r.ach.map(String):[];
 const OLD={wheat:'corn',berry:'fruit'},of=r.food||{},os=r.seeds||{};for(const k in CROP)d.food[k]=num(of[k]);d.food.corn+=num(of.wheat);d.food.fruit+=num(of.berry);d.gold+=num(os.wheat)*5+num(os.berry)*12;d.hlog=Array.isArray(r.hlog)?r.hlog.slice(-50):[];
 d.plots=[...Array(12).keys()].map(i=>{const p=r.plots&&r.plots[i];if(!p)return null;const c=OLD[p.c]||p.c;if(!CROP[c])return null;const a=Math.min(num(p.plantedAt||p.at,now),now);return{c,plantedAt:a,readyAt:Number.isFinite(p.readyAt)?Math.min(p.readyAt,a+CROP[c].min*6e4):a+CROP[c].min*6e4,harvestedAt:null}});
-const pc=v=>Number.isFinite(v)?Math.min(100,Math.max(0,v)):80;d.dragons=(Array.isArray(r.dragons)?r.dragons:[]).slice(0,MAXD).filter(x=>x&&EL[x.el]).map(x=>({id:num(x.id),el:x.el,name:clip(x.name),lv:Math.min(MLV,Math.max(1,num(x.lv,1))),xp:num(x.xp),r:Math.min(5,num(x.r)),eg:String(x.eg||'').slice(0,40),ev:Math.min(2,num(x.ev)),hu:pc(x.hu),ha:pc(x.ha),en:pc(x.en),t:Math.min(num(x.t,now),now),pet:num(x.pet),hab:String(x.hab||'')}));
+const pc=v=>Number.isFinite(v)?Math.min(100,Math.max(0,v)):80;d.dragons=(Array.isArray(r.dragons)?r.dragons:[]).slice(0,MAXD).filter(x=>x&&EL[x.el]).map(x=>({id:num(x.id),el:x.el,name:clip(x.name),lv:Math.min(MLV,Math.max(1,num(x.lv,1))),xp:num(x.xp),r:Math.min(5,num(x.r)),eg:String(x.eg||'').slice(0,40),sid:String(x.sid||'').slice(0,40),ev:Math.min(2,num(x.ev)),hu:pc(x.hu),ha:pc(x.ha),en:pc(x.en),t:Math.min(num(x.t,now),now),pet:num(x.pet),hab:String(x.hab||'')}));
 d.tasks=(Array.isArray(r.tasks)?r.tasks:[]).slice(0,200).filter(x=>x&&x.id).map(x=>({id:String(x.id).slice(0,40),name:String(x.name||'').slice(0,60),desc:String(x.desc||'').slice(0,200),pri:[1,2,3].includes(x.pri)?x.pri:2,cat:String(x.cat||'Khác').slice(0,20),target:num(x.target,25),done:!!x.done,doneAt:num(x.doneAt),created:num(x.created)}));
 d.sessions=(Array.isArray(r.sessions)?r.sessions:[]).slice(-300).filter(x=>x&&x.id).map(x=>({id:String(x.id).slice(0,40),task:String(x.task||'').slice(0,40),m:num(x.m),st:x.st==='done'?'done':'cancel',coins:num(x.coins),at:num(x.at)}));if(Array.isArray(r.b)){const L=[];r.b.forEach(x=>{if(!x||!BLD[x.t]||!x.id)return;const t=x.t,B=BLD[t],o={id:String(x.id).slice(0,40),t,x:x.x|0,y:x.y|0,r:x.r?1:0,lv:Math.min(B.max||1,Math.max(1,num(x.lv,1)))};if(B.uniq&&L.some(q=>q.t===t))return;if(B.lim&&L.filter(q=>q.t===t).length>=B.lim)return;if(L.length<120&&fits(L,t,o.x,o.y,o.r,d.total,'')==='')L.push(o)});d.b=L}else d.b=defB();
 const fc=d.b.filter(q=>q.t==='farm').length;d.plots=d.plots.slice(0,4*fc);while(d.plots.length<4*fc)d.plots.push(null);d.ul=r.ul===undefined?ISL.filter(i=>d.total>=i.need).length:num(r.ul);
@@ -513,6 +513,82 @@ let PV=null;
 
 recover();
 render();$('#load')?.remove();setInterval(tick,1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick()});
+</script>
+<script>
+/* ===== Online bridge: active only when this page runs inside the Dragon Focus host (window.parent.DF). =====
+   Opened on its own (/prototype.html) nothing below runs and the game stays fully offline / localStorage.
+   Online, the SERVER is the authority for: focus time + Coins, eggs, hatchery, dragons (identity) and buildings.
+   Still local-only (not yet on the server): farm, market, dragon feeding/leveling, tasks, achievements. */
+(()=>{
+const DF=(()=>{try{return window.parent!==window?window.parent.DF:null}catch(e){return null}})();
+if(!DF)return;
+const EK=['common','uncommon','rare','epic','legendary','mythical'];
+let off=0,busy=false;
+const local=iso=>Date.parse(iso)-off;                       // server instant -> this browser's clock (display only)
+const say=t=>{msg=t;render()};
+function applyCatalog(c){                                    // numbers shown in the UI come from the server config
+  EK.forEach((k,i)=>{const e=c.eggs[k];if(e){EGGS[i].price=e.price;EGGS[i].min=e.minutes;EGGS[i].odds=e.odds}});
+  for(const k in c.buildings){const B=BLD[k],s=c.buildings[k];if(!B)continue;B.cost=s.cost;if(s.max)B.max=s.max;if(s.up)B.up=s.up;if(s.lim)B.lim=s.lim}
+  c.islands.forEach(s=>{const I=ISL.find(i=>i.id===s.key);if(I)I.need=s.need});
+  (c.buildings.hatchery.ups||[]).forEach((v,i)=>{HUP[i+1]=v});
+}
+function mapWorld(w){
+  off=Date.parse(w.server_now)-Date.now();
+  S.gold=w.coins;S.total=w.total_focus_minutes;
+  S.b=w.buildings.map(b=>({id:b.id,t:b.type,x:b.grid_x,y:b.grid_y,r:b.rotated?1:0,lv:b.level}));
+  const ha=S.b.find(b=>b.t==='hatchery');S.hl=ha?ha.lv:1;
+  const fc=S.b.filter(b=>b.t==='farm').length;S.plots=S.plots.slice(0,4*fc);while(S.plots.length<4*fc)S.plots.push(null);
+  S.eggs=w.eggs.map(e=>{const inc=e.status==='incubating';return{id:e.id,t:EK.indexOf(e.egg_type),at:Date.parse(e.purchased_at),s:inc?local(e.hatch_started_at):0,r:inc?local(e.hatch_ready_at):0,h:0}});
+  const old=new Map(S.dragons.filter(d=>d.sid).map(d=>[d.sid,d]));   // keep local-only stats (hunger, level...) per server dragon id
+  S.dragons=w.dragons.map((d,i)=>Object.assign(old.get(d.id)||{lv:d.level,xp:d.xp,ev:d.evolution,hu:80,ha:80,en:100,t:Date.now(),pet:0,hab:'',name:d.name},{id:i+1,sid:d.id,el:d.species,r:EK.indexOf(d.rarity),eg:d.egg_id}));
+  S.n=S.dragons.length;S.ul=ISL.filter(i=>S.total>=i.need).length;
+}
+function mapFocus(st){
+  S.gems=st.wallet.gems;S.streak=st.profile.streak;
+  const f=st.focus,prev=S.timer;
+  S.timer=f?{id:f.id,task:prev&&prev.id===f.id?prev.task:'',m:f.planned_seconds/60,acc:f.elapsed_ms,last:Date.now(),run:f.state==='running'}:null;
+}
+async function sync(){const r=await Promise.all([DF.world(),DF.state()]);applyCatalog(r[0].catalog);mapWorld(r[0]);mapFocus(r[1])}
+
+/* ---- eggs / hatchery / buildings: one RPC per action, then re-read the whole world ---- */
+const act=(name,fn)=>{A[name]=async(...a)=>{if(busy)return;busy=true;try{await fn(...a)}catch(e){msg=DF.explain(e)}busy=false;try{await sync()}catch(e){}save(false);render()}};
+act('buyegg',async k=>{const i=+k;await DF.buyEgg(EK[i]);msg='Đã mua '+EGGS[i].n+'. Đặt vào ổ ở Hatchery.';fx('-'+EGGS[i].price)});
+act('incubate',async id=>{await DF.incubate(id)});
+act('hatchegg',async id=>{const r=await DF.hatch(id);const d=r.dragon;setTimeout(()=>reveal({id:0,el:d.species,r:EK.indexOf(d.rarity),name:d.name,lv:1,xp:0,ev:0}),0)});
+act('upgrade',async()=>{const h=S.b.find(b=>b.t==='hatchery');if(h){await DF.upgrade(h.id);fx('Hatchery cấp '+(h.lv+1))}});
+act('upb',async i=>{const b=S.b.find(x=>x.id===i);if(!b)return;if(b.t==='farm'){msg='Nâng cấp Farm cần kho thức ăn trên máy chủ (module sau).';return}await DF.upgrade(i);fx('Cấp '+(b.lv+1))});
+act('recall',async i=>{await DF.recall(i);tab=null;msg='Đã thu hồi công trình (hoàn 50% giá).'});
+act('confirm',async()=>{if(!bm)return;const m=bm;if(m.id)await DF.move(m.id,m.x,m.y,!!m.r);else await DF.place(m.t,m.x,m.y,!!m.r);bm=null;tab=null;msg=m.id?'Đã lưu vị trí.':'Đã xây '+BLD[m.t].n+'.'});
+['sell','plant','collect'].forEach(n=>{A[n]=()=>say('Nông trại, chợ và thu nhập rồng chưa nối với máy chủ (module sau). Coins hiện chỉ đến từ Focus đã được máy chủ xác minh.')});
+
+/* ---- focus: the server clock decides what counts; this page only displays ---- */
+A.start=async m=>{m=Math.floor(+m);if(S.timer||busy||!(m>=1&&m<=180))return;busy=true;try{const f=await DF.focus.start(m,null);S.timer={id:f.id,task:S.tasks.some(x=>x.id===sel&&!x.done)?sel:'',m,acc:f.elapsed_ms,last:Date.now(),run:true};msg=''}catch(e){msg=DF.explain(e)}busy=false;save(false);render()};
+A.pause=async()=>{const t=S.timer;if(!t||!t.run||busy)return;busy=true;try{const f=await DF.focus.pause(t.id);t.acc=f.elapsed_ms;t.run=false}catch(e){msg=DF.explain(e)}busy=false;save(false);render()};
+A.resume=async()=>{const t=S.timer;if(!t||t.run||busy)return;busy=true;try{const f=await DF.focus.resume(t.id);t.acc=f.elapsed_ms;t.last=Date.now();t.run=f.state==='running'}catch(e){msg=DF.explain(e)}busy=false;save(false);render()};
+A.giveup=async()=>{const t=S.timer;if(!t||busy)return;busy=true;try{await DF.focus.cancel(t.id);S.sessions.push({id:t.id,task:t.task,m:Math.floor(t.acc/6e4),st:'cancel',coins:0,at:Date.now()});S.timer=null;msg='Đã hủy phiên: phần chưa hoàn thành không được thưởng.'}catch(e){msg=DF.explain(e)}busy=false;save(false);render()};
+finish=async function(){
+  const t=S.timer;if(!t||busy)return;busy=true;
+  try{
+    try{await DF.focus.heartbeat(t.id)}catch(e){}            // so the server counts right up to now
+    const r=await DF.focus.complete(t.id);
+    if(!S.sessions.some(x=>x.id===t.id))S.sessions.push({id:t.id,task:t.task,m:r.credited_minutes,st:'done',coins:r.coins_awarded,at:Date.now()});
+    S.timer=null;S.gold=r.coins;S.total=r.total_focus_minutes;S.streak=r.streak;
+    msg='Xong '+r.credited_minutes+' phút: +'+r.coins_awarded+' Coins (máy chủ đã xác nhận).';fx('+'+r.coins_awarded+' Coins');setTimeout(party,100);AU.play('done');
+  }catch(e){
+    if(e&&e.code==='not_finished'){t.acc=Math.max(0,t.m*6e4-3000);t.last=Date.now()}   // server clock not there yet: wait a few seconds and ask again
+    else{if(e&&(e.code==='invalid_state'||e.code==='not_found'))S.timer=null;msg=DF.explain(e)}
+  }
+  busy=false;try{await sync()}catch(e){}save(false);render();
+};
+setInterval(async()=>{const t=S.timer;if(!t||!t.run||busy)return;try{const f=await DF.focus.heartbeat(t.id);if(S.timer&&S.timer.id===f.id){S.timer.acc=f.elapsed_ms;S.timer.last=Date.now();S.timer.run=f.state==='running'}}catch(e){}},15000);
+
+(async()=>{
+  msg='Đang đồng bộ với máy chủ...';render();
+  try{await sync();msg=''}catch(e){msg='Không kết nối được máy chủ: '+DF.explain(e)}
+  save(false);render();
+  if(S.timer&&S.timer.run&&S.timer.acc>=S.timer.m*6e4)finish();
+})();
+})();
 </script>
 </body>
 </html>
