@@ -12,6 +12,11 @@
 - Thêm one-time legacy import; legacy Focus không được tính là verified.
 - Thêm Supabase client/RPC wrapper và tài liệu chạy dự án.
 
+## 0.2.2 — fixes from the Netlify screenshot
+- Toast không còn bị bảng bên phải che: z-index cao hơn, rộng tối đa 560px và tự xuống dòng.
+- Online: nút Gieo/Bán/Thu vàng bị khóa kèm thông báo ngay trong bảng, thay vì bấm rồi mới báo lỗi.
+- Đổi tên migration `deepseek_sql_*.sql` thành `20261208000007_*.sql` và `20261208000008_*.sql` (Supabase CLI bỏ qua tên không có timestamp).
+
 ## 0.2.1 — dragon animations
 - Thêm `frontend/public/dragon-art.js` (DragonArt) và nối vào `prototype.html`: thở/idle luôn chạy; Ăn khi cho ăn, Phun lửa khi lên cấp, Bay khi tiến hóa và khi rồng mới nở, Ngủ khi 23h–5h hoặc năng lượng thấp, mặt tim sau khi vuốt ve.
 - Nút "Xem hoạt ảnh" trong chi tiết rồng để xem thử Ăn/Ngủ/Phun/Bay.

@@ -51,8 +51,8 @@ nav button:hover{background:var(--alt)}nav button[aria-current=true]:hover{backg
 .clock{font:600 64px/1 Fredoka,sans-serif;text-align:center;margin:8px 0 12px;font-variant-numeric:tabular-nums}
 .presets{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.grid .card{text-align:center;margin:0}
-#msg{position:fixed;top:calc(54px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);z-index:12;max-width:92%}
-.toast{background:var(--gold);color:#34483C;border-radius:var(--r2);padding:8px 14px;font-weight:800;box-shadow:var(--sh);animation:pop .4s}
+#msg{position:fixed;top:calc(54px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);z-index:40;max-width:min(560px,calc(100vw - 24px))}
+.toast{background:var(--gold);color:#34483C;border-radius:var(--r2);padding:8px 14px;font-weight:800;box-shadow:var(--sh);animation:pop .4s;text-align:center;overflow-wrap:anywhere}
 .fx{position:fixed;left:50%;top:40%;transform:translateX(-50%);font:600 28px Fredoka,sans-serif;color:#fff;text-shadow:0 2px 0 #34483C,0 0 12px #E7C77A;z-index:50;pointer-events:none;animation:up 1.4s ease-out forwards}
 @keyframes up{to{transform:translate(-50%,-90px);opacity:0}}@keyframes pop{from{transform:scale(.8);opacity:0}}
 .sw{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.sw div{border-radius:var(--r1);padding:18px 4px 4px;font-size:11px;font-weight:800;color:#34483C;text-align:center}
@@ -574,6 +574,8 @@ act('upgrade',async()=>{const h=S.b.find(b=>b.t==='hatchery');if(h){await DF.upg
 act('upb',async i=>{const b=S.b.find(x=>x.id===i);if(!b)return;if(b.t==='farm'){msg='Nâng cấp Farm cần kho thức ăn trên máy chủ (module sau).';return}await DF.upgrade(i);fx('Cấp '+(b.lv+1))});
 act('recall',async i=>{await DF.recall(i);tab=null;msg='Đã thu hồi công trình (hoàn 50% giá).'});
 act('confirm',async()=>{if(!bm)return;const m=bm;if(m.id)await DF.move(m.id,m.x,m.y,!!m.r);else await DF.place(m.t,m.x,m.y,!!m.r);bm=null;tab=null;msg=m.id?'Đã lưu vị trí.':'Đã xây '+BLD[m.t].n+'.'});
+const LOCKED='Nông trại, chợ và thu nhập rồng chưa nối với máy chủ nên đang khóa ở chế độ online. Coins hiện chỉ đến từ Focus đã được máy chủ xác minh.';
+const _rp=renderPanel;renderPanel=function(){_rp();const b=document.querySelector('#body');if(!b)return;const lk=b.querySelectorAll('[data-a="plant"],[data-a="sell"],[data-a="collect"]');lk.forEach(x=>{x.disabled=true;x.title='Chưa nối máy chủ'});if(lk.length&&!b.querySelector('[data-lock]'))b.insertAdjacentHTML('afterbegin','<div class="card mut" data-lock>'+LOCKED+'</div>')};
 ['sell','plant','collect'].forEach(n=>{A[n]=()=>say('Nông trại, chợ và thu nhập rồng chưa nối với máy chủ (module sau). Coins hiện chỉ đến từ Focus đã được máy chủ xác minh.')});
 
 /* ---- focus: the server clock decides what counts; this page only displays ---- */

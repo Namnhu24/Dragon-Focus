@@ -61,6 +61,10 @@ const quiet=async()=>{await sleep(60);while(inflight>0||Date.now()-lastChange<30
   await call('finish()');chk('complete via RPC: +10 Coins, 10 verified minutes',ev('S.gold')===c0+10&&ev('S.total')===10&&ev('S.timer')===null,[ev('S.gold'),ev('S.total'),ev('S.timer')]);
   await call('finish()');chk('double finish: no second reward',ev('S.gold')===c0+10);
   await call('A.start(15)');await call('A.giveup()');chk('cancel: no reward, logged as cancelled',ev('S.gold')===c0+10&&ev("S.sessions.at(-1).st")==='cancel'&&ev('S.timer')===null);
+  ev("tab='farms';renderPanel()");
+  const lockInfo=ev("(()=>{const b=document.querySelector('#body');const p=[...b.querySelectorAll('[data-a]')].filter(x=>['plant','sell','collect'].includes(x.dataset.a));return JSON.stringify({banner:!!b.querySelector('[data-lock]'),n:p.length,allOff:p.every(x=>x.disabled)})})()");
+  const li=JSON.parse(lockInfo);chk('online: farm panel shows the lock banner and disables Plant/Sell/Collect',li.banner&&li.n>0&&li.allOff,li);
+  chk('toast sits above the side panel and is width-capped',/#msg\{[^}]*z-index:40;max-width:min\(560px/.test(html));
   // reload: a fresh page must reproduce exactly the same world from the server alone
   const snap=ev('JSON.stringify({b:S.b.map(x=>[x.t,x.x,x.y,x.r,x.lv]),g:S.gold,t:S.total,d:S.dragons.length,e:S.eggs.length})');
   ev("localStorage.clear()");
