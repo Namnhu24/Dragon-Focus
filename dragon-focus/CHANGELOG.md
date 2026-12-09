@@ -11,3 +11,8 @@
 - Chốt island milestones 0/120/300/600/1200.
 - Thêm one-time legacy import; legacy Focus không được tính là verified.
 - Thêm Supabase client/RPC wrapper và tài liệu chạy dự án.
+
+## 0.2.1 — dragon animations
+- Thêm `frontend/public/dragon-art.js` (DragonArt) và nối vào `prototype.html`: thở/idle luôn chạy; Ăn khi cho ăn, Phun lửa khi lên cấp, Bay khi tiến hóa và khi rồng mới nở, Ngủ khi 23h–5h hoặc năng lượng thấp, mặt tim sau khi vuốt ve.
+- Nút "Xem hoạt ảnh" trong chi tiết rồng để xem thử Ăn/Ngủ/Phun/Bay.
+- Ảnh thu nhỏ trong Bộ sưu tập và rồng thứ 7 trở đi trên bản đồ không chạy animation để giữ hiệu năng.
