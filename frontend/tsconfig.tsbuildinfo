@@ -1,1 +1,1 @@
-{"root":["./src/main.ts","./src/vite-env.d.ts","./src/lib/gameApi.ts","./src/lib/supabase.ts"],"version":"5.9.3"}
+{"root":["./src/main.ts","./src/vite-env.d.ts","./src/lib/gameapi.ts","./src/lib/supabase.ts"],"version":"5.9.3"}

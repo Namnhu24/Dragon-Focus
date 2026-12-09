@@ -34,10 +34,10 @@ dragon-focus/
 5. `npm run dev`
 
 `prototype.html` có hai chế độ:
-- **Online** (mở qua trang chủ của app, sau khi đăng nhập): `main.ts` đăng nhập Supabase, nhúng prototype trong iframe và cung cấp cầu nối `window.DF`. Ở chế độ này **máy chủ là nguồn sự thật** cho: thời gian Focus + Coins, trứng, Hatchery, rồng (danh tính), công trình và mở khóa đảo.
+- **Online** (mở qua trang chủ của app, sau khi đăng nhập): `main.ts` đăng nhập Supabase, nhúng prototype trong iframe và cung cấp cầu nối `window.DF`. Ở chế độ này **máy chủ là nguồn sự thật** cho: thời gian Focus + Coins, trứng, Hatchery, rồng (cấp/XP/tiến hóa/đói/vui/thu nhập), công trình, nông trại/kho thức ăn/chợ và mở khóa đảo.
 - **Offline** (mở thẳng `/prototype.html`): không có cầu nối, mọi thứ vẫn chạy bằng localStorage như cũ. Chỉ để thử/demo, không cấp Coin thật.
 
-Online, các phần **chưa** nối server nên bị khóa hoặc chỉ lưu cục bộ: nông trại/chợ/thu nhập rồng (nút Bán/Gieo/Thu bị chặn để không tạo Coins giả), nâng cấp Farm (cần kho thức ăn), cho ăn/lên cấp/tiến hóa rồng, nhiệm vụ, thành tích.
+Online, các phần vẫn chỉ lưu cục bộ ở trình duyệt gồm: nhiệm vụ (tasks), tên rồng/chuồng (hab), thành tích (achievements).
 
 ## Áp dụng Supabase
 

@@ -12,6 +12,10 @@
 - Thêm one-time legacy import; legacy Focus không được tính là verified.
 - Thêm Supabase client/RPC wrapper và tài liệu chạy dự án.
 
+## 0.3.0 — Module 3: farm, market, dragon care & income online
+- Migration `00009`: thêm cột `dragons.version`, sửa `ref_id` trùng khóa trong `game_transactions_once` cho các RPC lặp lại (`plant_crop`, `sell_food`, `buy_food`, `gem_food`, `claim_income`), mặc định `last_income_at = now()` khi nở rồng, và mở nâng cấp Farm bằng Coins + thức ăn.
+- Frontend (`gameApi.ts`, `main.ts`, `prototype.html`): mở khóa và kết nối Nông trại (`plant_crop`, `harvest_crop`), Chợ (`sell_food`, `gem_food`), Chăm sóc rồng (`feed_dragon`, `pet_dragon`, `evolve_dragon`) và Thu nhập rồng (`claim_income`) lên máy chủ thay vì thông báo "chưa nối với máy chủ (module sau)".
+
 ## 0.2.2 — fixes from the Netlify screenshot
 - Toast không còn bị bảng bên phải che: z-index cao hơn, rộng tối đa 560px và tự xuống dòng.
 - Online: nút Gieo/Bán/Thu vàng bị khóa kèm thông báo ngay trong bảng, thay vì bấm rồi mới báo lỗi.

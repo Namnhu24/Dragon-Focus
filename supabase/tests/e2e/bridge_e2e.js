@@ -7,10 +7,14 @@ su(`select private.wallet_apply('${uid}','coins',3000,'focus_reward','e2e','seed
 function rpc(call){try{const out=sh(`begin;set local role authenticated;select set_config('request.jwt.claim.sub','${uid}',true);select ${call};commit;`);const L=out.split('\n').filter(l=>l&&l!==uid&&!['BEGIN','COMMIT','SET'].includes(l));return JSON.parse(L[L.length-1])}catch(e){const m=/ERROR:\s+(.*)/.exec(String(e.stderr||e.message));const er=new Error(m?m[1].trim():'unknown');er.code=er.message;throw er}}
 const K=()=>`'${crypto.randomUUID()}'`;
 const wrap=f=>(...a)=>new Promise((res,rej)=>setImmediate(()=>{try{res(f(...a))}catch(e){rej(e)}}));
-const DF={world:wrap(()=>rpc('public.get_world()')),state:wrap(()=>rpc('public.get_state()')),
+const DF={world:wrap(()=>rpc('public.get_world()')),state:wrap(()=>rpc('public.get_state()')),farm:wrap(()=>rpc('public.get_farm()')),player:wrap(()=>rpc('public.get_player()')),
  buyEgg:wrap(t=>rpc(`public.buy_egg(${K()},'${t}')`)),incubate:wrap((id,s)=>rpc(`public.incubate_egg(${K()},'${id}',${s==null?'null':s})`)),hatch:wrap(id=>rpc(`public.hatch_egg(${K()},'${id}')`)),
  place:wrap((t,x,y,r)=>rpc(`public.place_building(${K()},'${t}',${x},${y},${r})`)),move:wrap((id,x,y,r)=>rpc(`public.move_building(${K()},'${id}',${x},${y},${r})`)),
  upgrade:wrap(id=>rpc(`public.upgrade_building(${K()},'${id}')`)),recall:wrap(id=>rpc(`public.recall_building(${K()},'${id}')`)),
+ plant:wrap((b,p,c)=>rpc(`public.plant_crop(${K()},'${b}',${p},'${c}')`)),harvest:wrap((b,p)=>rpc(`public.harvest_crop(${K()},'${b}',${p})`)),
+ sellFood:wrap((c,q)=>rpc(`public.sell_food(${K()},'${c}',${q})`)),buyFood:wrap((c,q)=>rpc(`public.buy_food(${K()},'${c}',${q})`)),gemFood:wrap(()=>rpc(`public.gem_food(${K()})`)),
+ feed:wrap((d,c)=>rpc(`public.feed_dragon(${K()},'${d}','${c}')`)),pet:wrap(d=>rpc(`public.pet_dragon(${K()},'${d}')`)),evolve:wrap(d=>rpc(`public.evolve_dragon(${K()},'${d}')`)),
+ claimIncome:wrap(()=>rpc(`public.claim_income(${K()})`)),
  focus:{start:wrap((m,t)=>rpc(`public.focus_start(${K()},${m},null::uuid)`)),heartbeat:wrap(id=>rpc(`public.focus_heartbeat('${id}')`)),pause:wrap(id=>rpc(`public.focus_pause(${K()},'${id}')`)),resume:wrap(id=>rpc(`public.focus_resume(${K()},'${id}')`)),cancel:wrap(id=>rpc(`public.focus_cancel(${K()},'${id}')`)),complete:wrap(id=>rpc(`public.focus_complete(${K()},'${id}')`))},
  explain:e=>'ERR:'+(e&&e.code)};
 let inflight=0,lastChange=Date.now();
@@ -52,7 +56,12 @@ const quiet=async()=>{await sleep(60);while(inflight>0||Date.now()-lastChange<30
   const fid=ev("S.b.find(b=>b.t==='flower').id");ev(`bm={t:'flower',id:'${fid}',x:${free[0]},y:${free[1]},r:1};tab='place'`);await call('A.confirm()');chk('move/rotate via RPC',ev("S.b.find(b=>b.t==='flower').r")===1);
   const hat=ev("S.b.find(b=>b.t==='hatchery').id");const g2=ev('S.gold');await call('A.upgrade()');chk('hatchery upgrade via RPC (-250, +1 slot)',ev('S.hl')===2&&ev('S.gold')===g2-250,[ev('S.hl'),ev('S.gold')]);
   const g3=ev('S.gold');await call(`A.recall('${fid}')`);chk('recall refunds 50% (flower 20 -> 10)',ev('S.gold')===g3+10&&ev('S.b.length')===5,[ev('S.gold'),g3]);
-  await call("A.sell('wheat')");chk('farm/market stay blocked online (no fake coins)',String(ev('msg')).includes('chưa nối'));
+  // farm, market, dragon care & income (Module 3)
+  const gFarm=ev('S.gold');await call("A.plant(0,'corn')");chk('plant crop via RPC (-3 coins)',ev('S.plots[0]!==null')&&ev('S.gold')===gFarm-3,[ev('S.gold'),ev('S.plots[0]')]);
+  const farmId=ev("S.b.find(b=>b.t==='farm').id");
+  sh(`update farm_plots set planted_at=now()-interval '10 min', ready_at=now()-interval '1 min' where building_id='${farmId}' and plot_index=0 and harvested_at is null`);
+  await call('A.harvest(0)');chk('harvest crop via RPC (+10 corn)',ev('S.food.corn')===10&&ev('S.plots[0]')===null,[ev('S.food.corn'),ev('S.plots[0]')]);
+  const gSell=ev('S.gold');await call("A.sell('corn')");chk('sell 10 corn via RPC (+20 coins)',ev('S.food.corn')===0&&ev('S.gold')===gSell+20,[ev('S.food.corn'),ev('S.gold')]);
   // focus
   const c0=ev('S.gold');await call('A.start(10)');chk('focus start via RPC',!!ev('S.timer')&&ev('S.timer.m')===10&&ev('S.timer.run')===true);
   await call('A.pause()');chk('pause via RPC',ev('S.timer.run')===false,[ev('S.timer.run'),String(ev('msg'))]);await call('A.resume()');chk('resume via RPC',ev('S.timer.run')===true);
@@ -62,8 +71,8 @@ const quiet=async()=>{await sleep(60);while(inflight>0||Date.now()-lastChange<30
   await call('finish()');chk('double finish: no second reward',ev('S.gold')===c0+10);
   await call('A.start(15)');await call('A.giveup()');chk('cancel: no reward, logged as cancelled',ev('S.gold')===c0+10&&ev("S.sessions.at(-1).st")==='cancel'&&ev('S.timer')===null);
   ev("tab='farms';renderPanel()");
-  const lockInfo=ev("(()=>{const b=document.querySelector('#body');const p=[...b.querySelectorAll('[data-a]')].filter(x=>['plant','sell','collect'].includes(x.dataset.a));return JSON.stringify({banner:!!b.querySelector('[data-lock]'),n:p.length,allOff:p.every(x=>x.disabled)})})()");
-  const li=JSON.parse(lockInfo);chk('online: farm panel shows the lock banner and disables Plant/Sell/Collect',li.banner&&li.n>0&&li.allOff,li);
+  const lockInfo=ev("(()=>{const b=document.querySelector('#body');const p=[...b.querySelectorAll('[data-a=\"plant\"]')];return JSON.stringify({banner:!!b.querySelector('[data-lock]'),n:p.length,enabled:p.some(x=>!x.disabled)})})()");
+  const li=JSON.parse(lockInfo);chk('online: farm panel has no lock banner and Plant is enabled',!li.banner&&li.n>0&&li.enabled,li);
   chk('toast sits above the side panel and is width-capped',/#msg\{[^}]*z-index:40;max-width:min\(560px/.test(html));
   // reload: a fresh page must reproduce exactly the same world from the server alone
   const snap=ev('JSON.stringify({b:S.b.map(x=>[x.t,x.x,x.y,x.r,x.lv]),g:S.gold,t:S.total,d:S.dragons.length,e:S.eggs.length})');

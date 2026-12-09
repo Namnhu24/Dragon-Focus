@@ -102,7 +102,8 @@ const ALL=['corn','rice','veg','fruit','fish','magic','spicy','aqua'];
 const EL=Object.fromEntries([['fire','Lửa','#E8552F','#F7C46C',['spicy'],'Fire'],['water','Nước','#4F9FD0','#CDEBF7',['fish','aqua'],'Water'],['leaf','Lá','#6FAE5F','#E3F0C4',['corn','rice','veg','fruit'],'Nature'],['storm','Sấm','#9A7BD8','#F6E58D',['spicy','fruit'],'Electric'],['light','Quang','#E9C455','#FFF6D5',['magic','fruit'],'Magic'],['shadow','Bóng','#6B578F','#C3B5E3',['magic','fish'],'Đặc biệt'],['earth','Đất','#A87B52','#E8D2AC',['veg','corn'],'Earth'],['ice','Băng','#8CC9E0','#F0FBFF',['fish','fruit'],'Ice'],['corn','Bắp','#E3AE2F','#FFF0A8',['corn'],'Nature'],['rice','Gạo','#A9B84A','#F5F2DC',['rice'],'Nature'],['omni','Ăn tạp','#D9769F','#BFE6D2',ALL,'Lai']].map(a=>[a[0],a.slice(1)]));
 const STG=['Baby','Juvenile','Adult'],EVL=[5,15],BOOST=[1,1.25,1.6],MLV=30;
 const CROP=Object.fromEntries([['corn','Bắp','wheat',3,5,8,2,'#F2C94C'],['rice','Lúa','sprout',6,10,14,3,'#D9C45B'],['veg','Rau','leaf',9,15,20,4,'#6FBF4A'],['fruit','Trái cây','berry',15,30,35,6,'#E0524A'],['fish','Cá','fish',22,45,50,9,'#6FB4D6'],['magic','Thức ăn phép','gem',35,60,80,14,'#B58AE0'],['spicy','Đồ cay','flame',12,25,30,5,'#E8622C'],['aqua','Thủy sản','fish',18,40,45,8,'#3FA7A0']].map(a=>[a[0],{n:a[1],i:a[2],seed:a[3],min:a[4],xp:a[5],sell:a[6],col:a[7]}]));
-const MUL=[1,1.2,1.4,1.7,2],yld=l=>Math.round(10*MUL[l-1]),UPF=[['corn',10],['rice',15],['veg',20],['fruit',20]];
+const MUL=[1,1.2,1.4,1.7,2],UPF=[['corn',10],['rice',15],['veg',20],['fruit',20]];
+let yld=l=>Math.round(10*MUL[l-1]),sellVal=c=>Math.floor(CROP[c].seed*.4),evCost=()=>0;
 const EGG=50,MAXD=24,CAP=600,PRE=[15,25,45,60,90];
 /* CẤU HÌNH GAME: giá (Coins), thời gian ấp (phút), tỷ lệ loài (%) */
 const EGGS=[
@@ -155,8 +156,8 @@ let fv='timer',sel='',editId='',sb='',bm=null,ref0=null,wt=0,busy=false;
 const save=(r=true)=>{if(r)S.rev++;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(r&&ref0&&!wt)wt=setTimeout(push,2500)};
 const $=s=>document.querySelector(s);
 const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'),today=()=>ymd(new Date());
-const need=l=>20+l*20,stage=l=>l<4?'Rồng con':l<7?'Rồng trẻ':'Rồng trưởng thành';
-const income=()=>Math.min(60,Math.floor(S.dragons.reduce((a,d)=>a+(3+d.lv*.5)*RM[d.r||0]*BOOST[d.ev||0],0)*(1+.1*lvSum('tower'))+5*lvSum('castle'))),pending=()=>Math.floor(income()*Math.min(Date.now()-S.col,864e5)/864e5);
+let need=l=>20+l*20,stage=l=>l<4?'Rồng con':l<7?'Rồng trẻ':'Rồng trưởng thành';
+let income=()=>Math.min(60,Math.floor(S.dragons.reduce((a,d)=>a+(3+d.lv*.5)*RM[d.r||0]*BOOST[d.ev||0],0)*(1+.1*lvSum('tower'))+5*lvSum('castle'))),pending=()=>Math.floor(income()*Math.min(Date.now()-S.col,864e5)/864e5);
 const fmt=ms=>{const s=Math.max(0,Math.ceil(ms/1000));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
 const ready=p=>p&&!p.harvestedAt&&Date.now()>=p.readyAt;
 const used=()=>Object.values(S.food).reduce((a,b)=>a+b,0);
@@ -254,7 +255,7 @@ function dragView(){S.dragons.forEach(d=>{care(d);if(!habs().some(b=>b.id===d.ha
 if(!d)return (S.dragons.length?`<div class="grid">${S.dragons.map(d=>`<button class="card dcard" data-a="pick" data-i="${d.id}">${pic(d.el,d.ev,'100%',d)}<b>${d.name}</b><div class="mut">${STG[d.ev]}, cấp ${d.lv}</div></button>`).join('')}</div>`:'<div class="card mut">Chưa có rồng. Mua trứng ở Market rồi ấp trong Hatchery.</div>')+`<h2>Bộ sưu tập</h2>`+Object.entries(EL).map(([k,e])=>`<div class="card"><div class="row"><b>Rồng ${e[0]} (${e[4]})</b><span class="mut">${S.dragons.some(d=>d.el===k)?'Đã có':'Chưa có'}</span></div><div class="stages">${[0,1,2].map(i=>pic(k,i,72)).join('')}</div><div class="mut">Ăn: ${e[3].map(c=>CROP[c].n).join(', ')}</div></div>`).join('');
 const e=EL[d.el],nx=EVL[d.ev];return `<button class="btn alt" data-a="back">Tất cả rồng</button><div class="card" style="margin-top:8px">${pic(d.el,d.ev,'100%',d)}<div class="row"><input id="dn" value="${d.name}" maxlength="20" aria-label="Tên rồng"><button class="btn" data-a="rename" data-i="${d.id}">Đặt tên</button></div><div class="mut">Mã #${d.id}, hệ ${e[0]} (${e[4]}), ${EGGS[d.r].rar}, ${STG[d.ev]} cấp ${d.lv}. Thu nhập x${BOOST[d.ev]}.</div>${meter('No',d.hu)}${meter('Vui',d.ha)}${meter('Năng lượng',d.en)}${meter('XP',d.lv>=MLV?100:d.xp/need(d.lv)*100,d.lv>=MLV?'Tối đa':d.xp+'/'+need(d.lv))}<button class="btn alt" data-a="pet" data-i="${d.id}">Vuốt ve</button><div class="mut" style="margin-top:8px">Xem hoạt ảnh</div><div class="row">${[['eat','Ăn'],['sleep','Ngủ'],['fire','Phun'],['fly','Bay']].map(a=>`<button class="btn alt" data-a="dpv" data-i="${d.id}" data-v="${a[0]}">${a[1]}</button>`).join('')}</div></div>
 <div class="card"><b>Cho ăn</b><div class="mut">Thích: ${e[3].map(c=>CROP[c].n).join(', ')}</div><div class="row">${ALL.map(c=>`<button class="btn ${e[3].includes(c)?'gold':'alt'}" data-a="feed" data-i="${d.id}" data-v="${c}">${CROP[c].n} (${S.food[c]})</button>`).join('')}</div></div>
-<div class="card"><b>Tiến hóa</b><div class="stages">${[0,1,2].map(i=>`<div style="opacity:${i>d.ev?.45:1}">${pic(d.el,i,72)}<div class="mut">${STG[i]}: x${BOOST[i]}</div></div>`).join('')}</div>${d.ev>1?'<div class="mut">Đã trưởng thành.</div>':evc?`<div>Tiến hóa ${d.name} thành ${STG[d.ev+1]}?</div><button class="btn gold" data-a="evolve" data-i="${d.id}">Tiến hóa</button> <button class="btn alt" data-a="noev">Để sau</button>`:`<button class="btn" data-a="askev" ${d.lv>=nx?'':'disabled'}>${d.lv>=nx?'Tiến hóa':'Cần cấp '+nx}</button>`}</div>
+<div class="card"><b>Tiến hóa</b><div class="stages">${[0,1,2].map(i=>`<div style="opacity:${i>d.ev?.45:1}">${pic(d.el,i,72)}<div class="mut">${STG[i]}: x${BOOST[i]}</div></div>`).join('')}</div>${d.ev>1?'<div class="mut">Đã trưởng thành.</div>':evc?`<div>Tiến hóa ${d.name} thành ${STG[d.ev+1]}?</div><button class="btn gold" data-a="evolve" data-i="${d.id}">Tiến hóa${evCost(d.ev)?' ('+evCost(d.ev)+' Coins)':''}</button> <button class="btn alt" data-a="noev">Để sau</button>`:`<button class="btn" data-a="askev" ${d.lv>=nx?'':'disabled'}>${d.lv>=nx?'Tiến hóa':'Cần cấp '+nx}</button>`}</div>
 <div class="card"><b>Habitat</b><div class="row">${habs().map((b,i)=>`<button class="btn ${d.hab===b.id?'':'alt'}" data-a="home" data-i="${d.id}" data-v="${b.id}" ${d.hab!==b.id&&room(b.id)<1?'disabled':''}>Habitat ${i+1} (${2+b.lv-room(b.id)}/${2+b.lv})</button>`).join('')}</div></div>`}
 function plotArt(p,x,y){const W=26,k=13;let s=`<polygon points="${x},${y-k} ${x+W},${y} ${x},${y+k} ${x-W},${y}" fill="${p?'#9a7a5f':'#b79a7c'}"/>`;if(p){const r=ready(p),c=CROP[p.c];s+=r?`<circle cx="${x}" cy="${y-8}" r="9" fill="${CROP[p.c].col}"/><path d="M${x} ${y-1}v-6" stroke="#789B83" stroke-width="3"/>`:`<path d="M${x} ${y+2}v-9M${x} ${y-4}q-7-2-8-8M${x} ${y-6}q7-2 8-8" stroke="#789B83" stroke-width="3" fill="none" stroke-linecap="round"/>`}return s}
 const POS=[[330,452],[390,430],[440,462],[262,372],[372,382],[458,338]];
@@ -294,7 +295,7 @@ const farmP=()=>`<div class="mut">Kho ${used()}/${storeCap()}</div><div class="b
 const dragP=()=>{const pd=pending();let h=`<button class="btn gold" style="width:100%;margin-bottom:10px" data-tab="hatchery">Hatchery (ổ ấp)</button><div class="card row"><span>Thu nhập <b>${income()}</b> vàng/ngày<br><span class="mut">Chờ thu ${pd} vàng (tối đa 24 giờ)</span></span><button class="btn gold" data-a="collect" ${pd?'':'disabled'}>Thu vàng</button></div>`;
 
 return h+dragView()};
-const marketP=()=>'<button class="btn gold" style="width:100%;margin-bottom:10px" data-tab="eggs">Egg Market</button>'+`<button class="btn alt" data-a="gemfood" ${S.gems>=10?'':'disabled'}>10 Gems đổi 5 thức ăn phép</button>`+Object.entries(CROP).map(([c,p])=>`<div class="card row"><b>${ic(p.i,18)} ${p.n} (${S.food[c]})</b><button class="btn alt" data-a="sell" data-v="${c}" ${S.food[c]>=10?'':'disabled'}>Bán 10 lấy ${Math.floor(p.seed*.4)}</button></div>`).join('');
+const marketP=()=>'<button class="btn gold" style="width:100%;margin-bottom:10px" data-tab="eggs">Egg Market</button>'+`<button class="btn alt" data-a="gemfood" ${S.gems>=10?'':'disabled'}>10 Gems đổi 5 thức ăn phép</button>`+Object.entries(CROP).map(([c,p])=>`<div class="card row"><b>${ic(p.i,18)} ${p.n} (${S.food[c]})</b><button class="btn alt" data-a="sell" data-v="${c}" ${S.food[c]>=10?'':'disabled'}>Bán 10 lấy ${sellVal(c)}</button></div>`).join('');
 const invP=()=>`<div class="card"><b>Thức ăn ${used()}/${storeCap()}</b>${Object.keys(CROP).map(c=>`<div class="row mut">${ic(CROP[c].i,16)} ${CROP[c].n}<b>${S.food[c]}</b></div>`).join('')}</div><div class="card"><div class="row mut">Rồng<b>${S.dragons.length}/${MAXD}</b></div><div class="row mut">Gem<b>${S.gems}</b></div></div><button class="btn alt" data-a="theme">Đổi giao diện sáng/tối</button> <button class="btn alt" data-tab="design">Design System</button>`;
 const CATS=['Học tập','Công việc','Cá nhân'],PRI={3:'Cao',2:'Vừa',1:'Thấp'};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -345,7 +346,8 @@ h+=`<b>Trứng trong kho (${idle.length})</b>`+(idle.map(e=>`<div class="card ro
 const up=HUP[S.hl];if(up)h+=`<button class="btn alt" data-a="upgrade" ${S.gold>=up?'':'disabled'}>Nâng Hatchery lên cấp ${S.hl+1} (${up} Coins, +1 ổ)</button>`;return h}
 I.hammer='<path d="M14 4l6 6-3 3-6-6zM11 7L3 15l3 3 8-8"/>';
 const lvSum=t=>S.b.filter(x=>x.t===t).reduce((a,x)=>a+x.lv,0),cnt=t=>S.b.filter(x=>x.t===t).length;
-const capacity=()=>S.b.filter(x=>x.t==='habitat').reduce((a,x)=>a+2+x.lv,0),storeCap=()=>60+60*lvSum('warehouse'),unlocked=id=>S.total>=ISL.find(i=>i.id===id).need;
+const capacity=()=>S.b.filter(x=>x.t==='habitat').reduce((a,x)=>a+2+x.lv,0),unlocked=id=>S.total>=ISL.find(i=>i.id===id).need;
+let storeCap=()=>60+60*lvSum('warehouse');
 const ACH=[['t100',5,()=>S.total>=100],['t500',10,()=>S.total>=500],['t1500',20,()=>S.total>=1500],['t3000',30,()=>S.total>=3000],['s7',10,()=>S.streak>=7],['d5',10,()=>new Set(S.dragons.map(d=>d.el)).size>=5],['adult',15,()=>S.dragons.some(d=>d.ev===2)]];
 function checkUnlock(){ACH.forEach(([id,g,ok])=>{if(!S.ach.includes(id)&&ok()){S.ach.push(id);S.gems+=g;fx('Thành tích +'+g+' Gems');save()}});const n=ISL.filter(i=>S.total>=i.need).length;if(n>S.ul){S.ul=n;fx('Đảo mới!');party();AU.play('unlock');msg='Bạn đã mở khóa '+ISL[n-1].n+'!';save(false)}}
 function tileAt(e){const sv=document.querySelector('#world svg');if(!sv)return null;const m=sv.getScreenCTM();if(!m)return null;const p=sv.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const q=p.matrixTransform(m.inverse()),a=q.x/W,b=q.y/K;return [Math.floor((a+b)/2),Math.floor((b-a)/2)]}
@@ -532,30 +534,70 @@ render();$('#load')?.remove();setInterval(tick,1000);document.addEventListener('
 <script>
 /* ===== Online bridge: active only when this page runs inside the Dragon Focus host (window.parent.DF). =====
    Opened on its own (/prototype.html) nothing below runs and the game stays fully offline / localStorage.
-   Online, the SERVER is the authority for: focus time + Coins, eggs, hatchery, dragons (identity) and buildings.
-   Still local-only (not yet on the server): farm, market, dragon feeding/leveling, tasks, achievements. */
+   Online, the SERVER is the authority for: focus time + Coins, eggs, hatchery, dragons, farm, market, and buildings. */
 (()=>{
 const DF=(()=>{try{return window.parent!==window?window.parent.DF:null}catch(e){return null}})();
 if(!DF)return;
 const EK=['common','uncommon','rare','epic','legendary','mythical'];
-let off=0,busy=false;
+let off=0,busy=false,serverFoodCap=null,serverDay='';
+let dcfg={max_level:30,evolve_at:[4,7],evolve_cost:[0,250,600],xp_curve:{base:20,step:20},income_base:3,income_per_level:0.5,income_rarity_mult:{common:1,uncommon:1.5,rare:2,epic:3,legendary:5,mythical:8},income_boost_mult:[1,1.25,1.6],income_cap_per_day:60,claim_min_seconds:60};
+let wfcfg={cap_per_warehouse_level:60,base_cap:0,harvest_yield_base:10,harvest_yield_per_farm_level:0.2,gem_food_cost:10,gem_food_amount:5};
 const local=iso=>Date.parse(iso)-off;                       // server instant -> this browser's clock (display only)
-const say=t=>{msg=t;render()};
+checkUnlock=()=>{const n=ISL.filter(i=>S.total>=i.need).length;if(n>S.ul){S.ul=n;fx('Đảo mới!');party();AU.play('unlock');msg='Bạn đã mở khóa '+ISL[n-1].n+'!'}};
+const xpThreshold=lv=>{const b=Number(dcfg.xp_curve?.base||20),st=Number(dcfg.xp_curve?.step||20);let s=0;for(let l=1;l<lv;l++)s+=b+st*l;return s};
+need=l=>Number(dcfg.xp_curve?.base||20)+Number(dcfg.xp_curve?.step||20)*l;
+yld=l=>Math.floor(Number(wfcfg.harvest_yield_base||10)*(1+Number(wfcfg.harvest_yield_per_farm_level||0.2)*(l-1)));
+storeCap=()=>serverFoodCap!==null?serverFoodCap:Number(wfcfg.base_cap||0)+Number(wfcfg.cap_per_warehouse_level||60)*lvSum('warehouse');
+sellVal=c=>(CROP[c]?CROP[c].sell:0)*10;
+evCost=ev=>Number((dcfg.evolve_cost||[0,250,600])[ev+1]||0);
+income=()=>Math.min(Number(dcfg.income_cap_per_day||60),Math.floor(S.dragons.reduce((a,d)=>a+(Number(dcfg.income_base||3)+Number(dcfg.income_per_level||0.5)*d.lv)*Number((dcfg.income_rarity_mult||{})[EK[d.r]]||1)*Number((dcfg.income_boost_mult||BOOST)[d.ev]||1),0)));
+pending=()=>{
+  const cap=Number(dcfg.income_cap_per_day||60),minS=Number(dcfg.claim_min_seconds||60);
+  let totalDay=0;
+  for(const d of S.dragons){if(d.incDay&&(!serverDay||d.incDay===serverDay))totalDay+=d.incDayTot||0}
+  let runTot=Math.min(cap,totalDay),paid=0;
+  for(const d of S.dragons){
+    if(!d.incAt)continue;
+    const secs=(Date.now()-d.incAt)/1000;if(secs<minS)continue;
+    const rate=(Number(dcfg.income_base||3)+Number(dcfg.income_per_level||0.5)*d.lv)*Number((dcfg.income_rarity_mult||{})[EK[d.r]]||1)*Number((dcfg.income_boost_mult||BOOST)[d.ev]||1);
+    const pool=rate*secs/86400+(d.incFrac||0),raw=Math.floor(pool);
+    if(raw<=0)continue;
+    const allowed=Math.min(raw,Math.max(0,cap-runTot));
+    paid+=allowed;runTot+=allowed;
+  }
+  return paid;
+};
 function applyCatalog(c){                                    // numbers shown in the UI come from the server config
   EK.forEach((k,i)=>{const e=c.eggs[k];if(e){EGGS[i].price=e.price;EGGS[i].min=e.minutes;EGGS[i].odds=e.odds}});
   for(const k in c.buildings){const B=BLD[k],s=c.buildings[k];if(!B)continue;B.cost=s.cost;if(s.max)B.max=s.max;if(s.up)B.up=s.up;if(s.lim)B.lim=s.lim}
   c.islands.forEach(s=>{const I=ISL.find(i=>i.id===s.key);if(I)I.need=s.need});
   (c.buildings.hatchery.ups||[]).forEach((v,i)=>{HUP[i+1]=v});
+  if(c.crops){for(const k in c.crops){if(CROP[k]){const s=c.crops[k];CROP[k].seed=s.seed;CROP[k].min=s.minutes;CROP[k].xp=s.xp;CROP[k].sell=s.sell;if(s.name)CROP[k].n=s.name}}}
+  if(c.dragon){dcfg={...dcfg,...c.dragon};if(Array.isArray(dcfg.evolve_at)){EVL[0]=dcfg.evolve_at[0];EVL[1]=dcfg.evolve_at[1]}if(Array.isArray(dcfg.income_boost_mult))dcfg.income_boost_mult.forEach((v,i)=>{BOOST[i]=v});if(dcfg.income_rarity_mult)EK.forEach((k,i)=>{if(dcfg.income_rarity_mult[k]!=null)RM[i]=dcfg.income_rarity_mult[k]})}
+  if(c.world_food){wfcfg={...wfcfg,...c.world_food};if(Array.isArray(wfcfg.farm_upgrade_food))wfcfg.farm_upgrade_food.forEach((v,i)=>{UPF[i]=v})}
 }
 function mapWorld(w){
   off=Date.parse(w.server_now)-Date.now();
+  serverDay=String(w.server_now||'').slice(0,10);
   S.gold=w.coins;S.total=w.total_focus_minutes;
   S.b=w.buildings.map(b=>({id:b.id,t:b.type,x:b.grid_x,y:b.grid_y,r:b.rotated?1:0,lv:b.level}));
   const ha=S.b.find(b=>b.t==='hatchery');S.hl=ha?ha.lv:1;
   const fc=S.b.filter(b=>b.t==='farm').length;S.plots=S.plots.slice(0,4*fc);while(S.plots.length<4*fc)S.plots.push(null);
   S.eggs=w.eggs.map(e=>{const inc=e.status==='incubating';return{id:e.id,t:EK.indexOf(e.egg_type),at:Date.parse(e.purchased_at),s:inc?local(e.hatch_started_at):0,r:inc?local(e.hatch_ready_at):0,h:0}});
-  const old=new Map(S.dragons.filter(d=>d.sid).map(d=>[d.sid,d]));   // keep local-only stats (hunger, level...) per server dragon id
-  S.dragons=w.dragons.map((d,i)=>Object.assign(old.get(d.id)||{lv:d.level,xp:d.xp,ev:d.evolution,hu:80,ha:80,en:100,t:Date.now(),pet:0,hab:'',name:d.name},{id:i+1,sid:d.id,el:d.species,r:EK.indexOf(d.rarity),eg:d.egg_id}));
+  const stMap=new Map((w.dragon_status||[]).map(s=>[s.dragon_id,s]));
+  const old=new Map(S.dragons.filter(d=>d.sid).map(d=>[d.sid,d]));
+  S.dragons=w.dragons.map((d,i)=>{
+    const prev=old.get(d.id),st=stMap.get(d.id);
+    return{
+      id:i+1,sid:d.id,el:d.species,r:EK.indexOf(d.rarity),eg:d.egg_id,
+      name:prev?prev.name:d.name,hab:prev?prev.hab:'',
+      lv:d.level,ev:d.evolution,xp:Math.max(0,d.xp-xpThreshold(d.level)),
+      hu:st?Number(st.hunger):(prev?prev.hu:80),ha:st?Number(st.happiness):(prev?prev.ha:80),en:100,t:Date.now(),
+      pet:st&&st.last_pet_at?local(st.last_pet_at):(prev?prev.pet:0),
+      incAt:st&&st.last_income_at?local(st.last_income_at):0,incFrac:st?Number(st.income_fraction||0):0,
+      incDay:st?st.income_day:null,incDayTot:st?Number(st.income_day_total||0):0
+    };
+  });
   S.n=S.dragons.length;S.ul=ISL.filter(i=>S.total>=i.need).length;
 }
 function mapFocus(st){
@@ -563,20 +605,40 @@ function mapFocus(st){
   const f=st.focus,prev=S.timer;
   S.timer=f?{id:f.id,task:prev&&prev.id===f.id?prev.task:'',m:f.planned_seconds/60,acc:f.elapsed_ms,last:Date.now(),run:f.state==='running'}:null;
 }
-async function sync(){const r=await Promise.all([DF.world(),DF.state()]);applyCatalog(r[0].catalog);mapWorld(r[0]);mapFocus(r[1])}
+function mapFarm(fm){
+  if(!fm)return;
+  if(fm.gems!=null)S.gems=fm.gems;
+  if(fm.food_cap!=null)serverFoodCap=Number(fm.food_cap);
+  for(const k in CROP)S.food[k]=Number((fm.food&&fm.food[k])||0);
+  const farms=S.b.filter(x=>x.t==='farm');
+  S.plots=Array(4*farms.length).fill(null);
+  (fm.plots||[]).forEach(p=>{
+    const fi=farms.findIndex(b=>b.id===p.building_id);
+    if(fi>=0&&p.plot_index>=0&&p.plot_index<4)S.plots[fi*4+p.plot_index]={c:p.crop,plantedAt:local(p.planted_at),readyAt:local(p.ready_at),harvestedAt:null};
+  });
+}
+async function sync(){
+  const r=await Promise.all([DF.world(),DF.state(),DF.farm?DF.farm():Promise.resolve(null)]);
+  applyCatalog(r[0].catalog);mapWorld(r[0]);mapFocus(r[1]);mapFarm(r[2]);
+}
 
-/* ---- eggs / hatchery / buildings: one RPC per action, then re-read the whole world ---- */
+/* ---- eggs / hatchery / buildings / farm / market / dragon care: one RPC per action, then re-read ---- */
 const act=(name,fn)=>{A[name]=async(...a)=>{if(busy)return;busy=true;try{await fn(...a)}catch(e){msg=DF.explain(e)}busy=false;try{await sync()}catch(e){}save(false);render()}};
 act('buyegg',async k=>{const i=+k;await DF.buyEgg(EK[i]);msg='Đã mua '+EGGS[i].n+'. Đặt vào ổ ở Hatchery.';fx('-'+EGGS[i].price)});
 act('incubate',async id=>{await DF.incubate(id)});
 act('hatchegg',async id=>{const r=await DF.hatch(id);const d=r.dragon;setTimeout(()=>reveal({id:0,el:d.species,r:EK.indexOf(d.rarity),name:d.name,lv:1,xp:0,ev:0}),0)});
 act('upgrade',async()=>{const h=S.b.find(b=>b.t==='hatchery');if(h){await DF.upgrade(h.id);fx('Hatchery cấp '+(h.lv+1))}});
-act('upb',async i=>{const b=S.b.find(x=>x.id===i);if(!b)return;if(b.t==='farm'){msg='Nâng cấp Farm cần kho thức ăn trên máy chủ (module sau).';return}await DF.upgrade(i);fx('Cấp '+(b.lv+1))});
+act('upb',async i=>{const b=S.b.find(x=>x.id===i);if(!b)return;await DF.upgrade(i);fx('Cấp '+(b.lv+1))});
 act('recall',async i=>{await DF.recall(i);tab=null;msg='Đã thu hồi công trình (hoàn 50% giá).'});
 act('confirm',async()=>{if(!bm)return;const m=bm;if(m.id)await DF.move(m.id,m.x,m.y,!!m.r);else await DF.place(m.t,m.x,m.y,!!m.r);bm=null;tab=null;msg=m.id?'Đã lưu vị trí.':'Đã xây '+BLD[m.t].n+'.'});
-const LOCKED='Nông trại, chợ và thu nhập rồng chưa nối với máy chủ nên đang khóa ở chế độ online. Coins hiện chỉ đến từ Focus đã được máy chủ xác minh.';
-const _rp=renderPanel;renderPanel=function(){_rp();const b=document.querySelector('#body');if(!b)return;const lk=b.querySelectorAll('[data-a="plant"],[data-a="sell"],[data-a="collect"]');lk.forEach(x=>{x.disabled=true;x.title='Chưa nối máy chủ'});if(lk.length&&!b.querySelector('[data-lock]'))b.insertAdjacentHTML('afterbegin','<div class="card mut" data-lock>'+LOCKED+'</div>')};
-['sell','plant','collect'].forEach(n=>{A[n]=()=>say('Nông trại, chợ và thu nhập rồng chưa nối với máy chủ (module sau). Coins hiện chỉ đến từ Focus đã được máy chủ xác minh.')});
+act('plant',async(i,c)=>{i=+i;const f=S.b.filter(x=>x.t==='farm')[i>>2];if(!f)return;await DF.plant(f.id,i&3,c);fx('-'+CROP[c].seed+' Coins','farm',i>>2);msg='Đã gieo '+CROP[c].n+'.'});
+act('harvest',async i=>{i=+i;const f=S.b.filter(x=>x.t==='farm')[i>>2];if(!f)return;if(used()>=storeCap()){msg='Kho đầy. Nâng cấp kho, cho rồng ăn hoặc bán bớt.';fx('Kho đầy');return}const r=await DF.harvest(f.id,i&3);if(r.harvested>0)fx('+'+r.harvested+' '+CROP[r.crop].n,'farm',i>>2);msg=r.inventory_full?(r.harvested>0?'Đã thu '+r.harvested+' '+CROP[r.crop].n+' (kho đã đầy, phần dư bị bỏ).':'Kho đầy, không thể chứa thêm.'):'Thu hoạch +'+r.harvested+' '+CROP[r.crop].n+(r.xp_gained?' (+'+r.xp_gained+' XP)':'')+'.'});
+act('sell',async c=>{const r=await DF.sellFood(c,10);const earned=(CROP[c]?CROP[c].sell:0)*r.sold;fx('+'+earned+' Coins','market');msg='Đã bán '+r.sold+' '+(CROP[c]?CROP[c].n:c)+' (+'+earned+' Coins).'});
+act('gemfood',async()=>{const r=await DF.gemFood();fx('+'+r.food+' '+CROP[r.crop].n,'market');msg='Đã đổi +'+r.food+' '+CROP[r.crop].n+'.'});
+act('feed',async(id,c)=>{const d=gd(id);if(!d||!d.sid)return;const r=await DF.feed(d.sid,c);dact(d,'eat',3900,CROP[c]?CROP[c].col:undefined);fx('+'+r.dragon_xp+' XP');if(r.leveled_up){fx('Lên cấp '+r.dragon_level);party();dact(d,'fire',3700);AU.play('lvl');lvEv(d)}msg=''});
+act('pet',async id=>{const d=gd(id);if(!d||!d.sid)return;const r=await DF.pet(d.sid);d.pet=Date.now();if(r.leveled_up){fx('Lên cấp '+r.dragon.level);party();dact(d,'fire',3700);AU.play('lvl');lvEv(d)}else fx('Vui vẻ +XP');msg=''});
+act('evolve',async id=>{const d=gd(id);if(!d||!d.sid||!evc)return;const r=await DF.evolve(d.sid);evc=false;dact(d,'fly',4000);msg=d.name+' đã tiến hóa thành '+STG[r.evolution]+'!';fx('Tiến hóa!');flash();const o=document.createElement('div');o.style.cssText='position:fixed;inset:0;z-index:40;display:grid;place-items:center;pointer-events:none';o.innerHTML=`<div class="burst"></div><div class="pop" style="width:260px">${pic(d.el,r.evolution,'100%',d,{action:'fly'})}</div>`;document.body.appendChild(o);setTimeout(()=>o.remove(),2200)});
+act('collect',async()=>{const r=await DF.claimIncome();if(r.paid>0){fx('+'+r.paid+' Coins','castle');msg='Đã thu +'+r.paid+' Coins từ rồng ('+r.income_day_total+'/'+r.income_cap_per_day+' hôm nay).'}else{msg=r.income_day_total>=r.income_cap_per_day?'Đã đạt giới hạn thu nhập rồng hôm nay ('+r.income_day_total+'/'+r.income_cap_per_day+' Coins).':'Chưa đủ thời gian tích lũy (tối thiểu 60 giây).'}});
 
 /* ---- focus: the server clock decides what counts; this page only displays ---- */
 A.start=async m=>{m=Math.floor(+m);if(S.timer||busy||!(m>=1&&m<=180))return;busy=true;try{const f=await DF.focus.start(m,null);S.timer={id:f.id,task:S.tasks.some(x=>x.id===sel&&!x.done)?sel:'',m,acc:f.elapsed_ms,last:Date.now(),run:true};msg=''}catch(e){msg=DF.explain(e)}busy=false;save(false);render()};

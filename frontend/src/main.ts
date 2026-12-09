@@ -19,8 +19,14 @@ function exposeBridge() {
   window.DF = {
     world: api.getWorld,
     state: api.getGameState,
+    farm: api.getFarm,
+    player: api.getPlayer,
     buyEgg: api.buyEgg, incubate: api.incubateEgg, hatch: api.hatchEgg,
     place: api.placeBuilding, move: api.moveBuilding, upgrade: api.upgradeBuilding, recall: api.recallBuilding,
+    plant: api.plantCrop, harvest: api.harvestCrop,
+    sellFood: api.sellFood, buyFood: api.buyFood, gemFood: api.gemFood,
+    feed: api.feedDragon, pet: api.petDragon, evolve: api.evolveDragon,
+    claimIncome: api.claimIncome,
     focus: { start: api.startFocus, heartbeat: api.heartbeatFocus, pause: api.pauseFocus, resume: api.resumeFocus, cancel: api.cancelFocus, complete: api.completeFocus },
     explain: api.explainError,
   };
