@@ -1,0 +1,11 @@
+:root{font-family:Nunito,system-ui,sans-serif;color:#34483c;background:linear-gradient(145deg,#d9c9f0,#d7e9d2 55%,#f8f5ec);font-synthesis:none}*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px}.panel{width:min(620px,100%);padding:36px;border:1px solid #c9d8c5;border-radius:28px;background:#f8f5ec;box-shadow:0 18px 60px #34483c20;text-align:center}.dragon{font-size:64px}h1{font-size:clamp(30px,6vw,48px);margin:8px 0;color:#789b83}.muted{color:#64776a;font-size:14px}a{display:inline-block;margin-top:14px;padding:12px 18px;border-radius:14px;background:#34483c;color:#f8f5ec;text-decoration:none;font-weight:800}
+body:has(.host){display:block;padding:0;min-height:0;overflow:hidden}
+.host{position:fixed;inset:0;display:flex;flex-direction:column}
+.host .bar{flex:none;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:6px 12px;background:#f8f5ec;color:#34483c;font-size:13px;font-weight:700}
+.host .bar button{margin:0;padding:4px 12px;border:0;border-radius:10px;background:#34483c;color:#f8f5ec;font:inherit;cursor:pointer}
+.host .game{flex:1;width:100%;border:0}
+.login{display:grid;gap:10px;margin:18px auto 0;max-width:340px}
+.login input{padding:12px 14px;border:2px solid #c9d8c5;border-radius:14px;font:inherit;background:#fff;color:#34483c}
+.login button{padding:12px;border:0;border-radius:14px;background:#34483c;color:#f8f5ec;font:800 15px inherit;cursor:pointer}
+.login button.alt{background:#d7e9d2;color:#34483c}
+a.ghost{background:none;color:#34483c;border:2px solid #c9d8c5}

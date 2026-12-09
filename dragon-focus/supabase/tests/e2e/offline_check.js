@@ -1,0 +1,10 @@
+const {JSDOM,VirtualConsole}=require('jsdom');const fs=require('fs');
+const html=fs.readFileSync(require('path').join(__dirname,'../../../frontend/public/prototype.html'),'utf8');
+const errs=[];const vc=new VirtualConsole();vc.on('jsdomError',e=>errs.push(String(e.message).slice(0,120)));
+const d=new JSDOM('<!doctype html><body></body>',{runScripts:'dangerously',pretendToBeVisual:true,url:'http://localhost/',virtualConsole:vc});
+const w=d.window;w.matchMedia=()=>({matches:false,addEventListener(){}});w.AudioContext=function(){};w.HTMLCanvasElement.prototype.getContext=()=>null;
+w.document.open();w.document.write(html);w.document.close();
+setTimeout(()=>{const ev=s=>w.eval(s);
+ console.log('standalone (no host): bridge inactive ->',ev("A.buyegg.constructor.name"),'| local gold',ev('S.gold'),'| buildings',ev('S.b.length'));
+ ev('S.gold=1000');ev('A.buyegg(0)');console.log('local buy works:',ev('S.eggs.length')===1,ev('S.gold')===930);
+ console.log('errors:',[...new Set(errs)].slice(0,3));process.exit(0)},1500);
