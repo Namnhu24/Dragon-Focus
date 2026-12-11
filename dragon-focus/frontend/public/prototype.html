@@ -120,7 +120,10 @@ const ISL=[
 {id:'E',n:'Emerald Forest',need:150,x:9,y:0,w:6,h:8,c:['#86BC86','#96C896'],cl:['#5f8a5f','#4c7350'],d:'Rừng xanh với cổ thụ, suối và đồng cỏ.',dr:'Rồng Lá (thiên nhiên)',sc:[['tree',9,0],['tree',14,0],['tree',9,7],['tree',14,7],['tree',10,2]],fl:[[12,3,'#8fd0e0'],[13,3,'#8fd0e0'],[12,4,'#8fd0e0'],[13,4,'#8fd0e0']]},
 {id:'V',n:'Volcano Island',need:500,x:0,y:9,w:8,h:6,c:['#5d5662','#6c6572'],cl:['#3f3a45','#332f3a'],d:'Núi lửa, đá đen và dung nham.',dr:'Rồng Lửa',sc:[['volc',3,11,2],['rock',0,9],['rock',7,14]],fl:[[1,12,'#ff8a3d'],[5,13,'#ff8a3d'],[6,12,'#ff8a3d'],[6,10,'#ff8a3d']]},
 {id:'F',n:'Frozen Island',need:1200,x:9,y:9,w:8,h:8,c:['#E6F0F7','#D3E4F0'],cl:['#9fb9cf','#86a2ba'],d:'Tuyết, băng và hồ nước.',dr:'Rồng Nước',sc:[['ice',9,9],['ice',16,16],['ice',16,9],['pine',9,16],['pine',15,10]],fl:[[12,12,'#9ED4EE'],[13,12,'#9ED4EE'],[12,13,'#9ED4EE'],[13,13,'#9ED4EE']]},
-{id:'M',n:'Magic Island',need:2400,x:16,y:0,w:8,h:8,c:['#CDBBEA','#DACCF0'],cl:['#8a74b8','#74609f'],d:'Tinh thể, tháp phép và ánh sáng.',dr:'Rồng Quang, Bóng (hiếm)',sc:[['crys',16,0],['crys',23,0],['crys',16,7],['crys',23,7],['crys',19,3]],fl:[]}];
+{id:'M',n:'Magic Island',need:2400,x:16,y:0,w:8,h:8,c:['#CDBBEA','#DACCF0'],cl:['#8a74b8','#74609f'],d:'Tinh thể, tháp phép và ánh sáng.',dr:'Rồng Quang, Bóng (hiếm)',sc:[['crys',16,0],['crys',23,0],['crys',16,7],['crys',23,7],['crys',19,3]],fl:[]},
+{id:'D',n:'Desert Dunes',need:1800,x:25,y:0,w:8,h:8,c:['#F0DCA8','#E8D098'],cl:['#c9a766','#b4924f'],d:'Cồn cát vàng, đá nóng và một ốc đảo nhỏ.',dr:'Rồng Đất, Bắp',sc:[['rock',25,0],['rock',32,0],['tree',32,7],['rock',25,7],['tree',28,3]],fl:[[29,4,'#8fd0e0'],[29,5,'#8fd0e0'],[30,4,'#8fd0e0'],[30,5,'#8fd0e0']]},
+{id:'L',n:'Lotus Lake',need:2600,x:18,y:9,w:8,h:8,c:['#9AD3CF','#8CC9C5'],cl:['#5f9f9b','#4d8a86'],d:'Hồ sen yên tĩnh, đá nhẵn và sương mờ.',dr:'Rồng Nước, Băng',sc:[['rock',18,9],['rock',25,16],['tree',25,9],['tree',18,16]],fl:[[21,12,'#F4B6C8'],[22,12,'#F4B6C8'],[21,13,'#F4B6C8'],[22,13,'#F4B6C8'],[23,14,'#F4B6C8']]},
+{id:'C',n:'Sakura Grove',need:3600,x:0,y:16,w:8,h:8,c:['#F6D3E0','#F0C2D4'],cl:['#c98aa4','#b57590'],d:'Rừng hoa anh đào với những tán cây hồng.',dr:'Rồng Quang, Bóng',sc:[['tree',0,16],['tree',7,16],['tree',0,23],['tree',7,23],['tree',3,19]],fl:[]}];
 const BLD={
 castle:{n:'Main Castle',w:3,h:3,H:46,rh:40,cost:0,max:3,up:300,uniq:1,f:'+5 vàng/ngày mỗi cấp (thu nhập tối đa 60/ngày).',c:['#F4D5DC','#E4B9C4','#D09EAB'],rf:['#F0D58F','#D3AC55']},
 hatchery:{n:'Hatchery',w:2,h:2,H:30,rh:24,cost:0,max:4,uniq:1,f:'Số ổ ấp = cấp + 1.',c:['#F8F5EC','#E4DDCB','#D0C8B2'],rf:['#E39AA8','#C77D8E']},
@@ -156,7 +159,7 @@ const save=(r=true)=>{if(r)S.rev++;try{localStorage.setItem(KEY,JSON.stringify(S
 const $=s=>document.querySelector(s);
 const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'),today=()=>ymd(new Date());
 const need=l=>20+l*20,stage=l=>l<4?'Rồng con':l<7?'Rồng trẻ':'Rồng trưởng thành';
-const income=()=>Math.min(60,Math.floor(S.dragons.reduce((a,d)=>a+(3+d.lv*.5)*RM[d.r||0]*BOOST[d.ev||0],0)*(1+.1*lvSum('tower'))+5*lvSum('castle'))),pending=()=>Math.floor(income()*Math.min(Date.now()-S.col,864e5)/864e5);
+const income=()=>Math.min(60,Math.floor(S.dragons.reduce((a,d)=>a+(3+d.lv*.5)*RM[d.r||0]*BOOST[d.ev||0],0)*(1+.1*lvSum('tower'))+5*lvSum('castle'))),pending=()=>S.ipend??Math.floor(income()*Math.min(Date.now()-S.col,864e5)/864e5);
 const fmt=ms=>{const s=Math.max(0,Math.ceil(ms/1000));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
 const ready=p=>p&&!p.harvestedAt&&Date.now()>=p.readyAt;
 const used=()=>Object.values(S.food).reduce((a,b)=>a+b,0);
@@ -308,7 +311,7 @@ return h+'</div>'}
 function taskCard(t){return `<div class="card"><div class="row"><b>${esc(t.name)}</b><span class="mut">${esc(t.cat)} · ${PRI[t.pri]} · ${t.target}p</span></div>${t.desc?`<div class="mut">${esc(t.desc)}</div>`:''}<div class="mut">Đã focus ${tMin(t.id)} phút · ${S.sessions.filter(x=>x.task===t.id&&x.st==='done').length} phiên</div><div class="row" style="margin-top:6px">${t.done?'':`<button class="btn" data-a="seltask" data-i="${t.id}">Focus</button><button class="btn alt" data-a="edittask" data-i="${t.id}">Sửa</button>`}<button class="btn gold" data-a="donetask" data-i="${t.id}">${t.done?'Mở lại':'Hoàn thành'}</button><button class="btn alt" data-a="deltask" data-i="${t.id}">Xóa</button></div></div>`}
 function tasksP(){const e=S.tasks.find(x=>x.id===editId)||{name:'',desc:'',pri:2,cat:CATS[0],target:25},cus=!CATS.includes(e.cat);
 let h=`<div class="card"><b>${editId?'Sửa nhiệm vụ':'Nhiệm vụ mới'}</b><input id="tn" maxlength="60" placeholder="Tên nhiệm vụ" value="${esc(e.name)}" style="${fld}"><textarea id="td" maxlength="200" placeholder="Mô tả" style="${fld}">${esc(e.desc)}</textarea><div class="row"><select id="tp" style="${fld};flex:1">${[3,2,1].map(p=>`<option value="${p}" ${e.pri===p?'selected':''}>Ưu tiên ${PRI[p]}</option>`).join('')}</select><select id="tm" style="${fld};flex:1">${PRE.map(m=>`<option value="${m}" ${e.target===m?'selected':''}>${m} phút</option>`).join('')}</select></div><div class="row"><select id="tc" style="${fld};flex:1">${CATS.map(c=>`<option ${e.cat===c?'selected':''}>${c}</option>`).join('')}<option value="custom" ${cus?'selected':''}>Tùy chỉnh</option></select><input id="tcc" maxlength="20" placeholder="Tên nhóm" value="${cus?esc(e.cat):''}" style="${fld};flex:1"></div><div class="row"><button class="btn" data-a="savetask">${editId?'Lưu':'Thêm'}</button>${editId?'<button class="btn alt" data-a="canceledit">Hủy sửa</button>':''}</div></div>`;
-const L=[...S.tasks].sort((a,b)=>b.pri-a.pri||b.created-a.created),o=L.filter(x=>!x.done),d=L.filter(x=>x.done).sort((a,b)=>b.doneAt-a.doneAt);
+if(S.taskRw)h+=`<div class="card mut">Hoàn thành nhiệm vụ: <b>+${S.taskRw.reward_coins} Coin</b> mỗi việc, tối đa ${S.taskRw.daily_cap} việc mỗi ngày. Hôm nay: <b>${S.taskRw.rewarded_today}/${S.taskRw.daily_cap}</b>.</div>`;const L=[...S.tasks].sort((a,b)=>b.pri-a.pri||b.created-a.created),o=L.filter(x=>!x.done),d=L.filter(x=>x.done).sort((a,b)=>b.doneAt-a.doneAt);
 h+=(o.map(taskCard).join('')||'<div class="card mut">Chưa có nhiệm vụ đang làm.</div>');
 if(d.length)h+='<h2 style="font-size:18px;margin:12px 0 6px">Lịch sử nhiệm vụ</h2>'+d.map(taskCard).join('');return h}
 function statsP(){const ds=S.sessions.filter(x=>x.st==='done'),n=new Date(),wd=(n.getDay()+6)%7,w=new Date(n.getFullYear(),n.getMonth(),n.getDate()-wd).getTime(),t0=new Date(n.getFullYear(),n.getMonth(),n.getDate()).getTime();
@@ -345,7 +348,7 @@ h+=`<b>Trứng trong kho (${idle.length})</b>`+(idle.map(e=>`<div class="card ro
 const up=HUP[S.hl];if(up)h+=`<button class="btn alt" data-a="upgrade" ${S.gold>=up?'':'disabled'}>Nâng Hatchery lên cấp ${S.hl+1} (${up} Coins, +1 ổ)</button>`;return h}
 I.hammer='<path d="M14 4l6 6-3 3-6-6zM11 7L3 15l3 3 8-8"/>';
 const lvSum=t=>S.b.filter(x=>x.t===t).reduce((a,x)=>a+x.lv,0),cnt=t=>S.b.filter(x=>x.t===t).length;
-const capacity=()=>S.b.filter(x=>x.t==='habitat').reduce((a,x)=>a+2+x.lv,0),storeCap=()=>60+60*lvSum('warehouse'),unlocked=id=>S.total>=ISL.find(i=>i.id===id).need;
+const capacity=()=>S.b.filter(x=>x.t==='habitat').reduce((a,x)=>a+2+x.lv,0),storeCap=()=>S.fcap??60+60*lvSum('warehouse'),unlocked=id=>S.total>=ISL.find(i=>i.id===id).need;
 const ACH=[['t100',5,()=>S.total>=100],['t500',10,()=>S.total>=500],['t1500',20,()=>S.total>=1500],['t3000',30,()=>S.total>=3000],['s7',10,()=>S.streak>=7],['d5',10,()=>new Set(S.dragons.map(d=>d.el)).size>=5],['adult',15,()=>S.dragons.some(d=>d.ev===2)]];
 function checkUnlock(){ACH.forEach(([id,g,ok])=>{if(!S.ach.includes(id)&&ok()){S.ach.push(id);S.gems+=g;fx('Thành tích +'+g+' Gems');save()}});const n=ISL.filter(i=>S.total>=i.need).length;if(n>S.ul){S.ul=n;fx('Đảo mới!');party();AU.play('unlock');msg='Bạn đã mở khóa '+ISL[n-1].n+'!';save(false)}}
 function tileAt(e){const sv=document.querySelector('#world svg');if(!sv)return null;const m=sv.getScreenCTM();if(!m)return null;const p=sv.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const q=p.matrixTransform(m.inverse()),a=q.x/W,b=q.y/K;return [Math.floor((a+b)/2),Math.floor((b-a)/2)]}
@@ -375,7 +378,7 @@ s+='</g>'});
 const hs=S.b.filter(x=>x.t==='habitat');S.dragons.slice(0,12).forEach((d,i)=>{let g=[4,6];if(hs.length){const h=hs.find(b=>b.id===d.hab)||hs[i%hs.length],k=(i/hs.length|0)%3;g=[h.x+1+(k-1)*.9,h.y+2.6+(k%2)*.3]}const p=P(g[0],g[1]);s+=dragon(d,p[0],p[1],i<6)});
 return s+bubSVG()+'<g id="gh" pointer-events="none"></g></svg>'}
 const tabsHdr=()=>`<div class="row" style="margin-bottom:10px"><button class="btn ${tab==='shop'?'':'alt'}" data-tab="shop">Xây dựng</button><button class="btn ${tab==='islands'?'':'alt'}" data-tab="islands">Các đảo</button><span class="mut">${S.gold} Coins</span></div>`;
-function shopP(){let h=tabsHdr();[['Công trình',['habitat','farm','warehouse','tower','market']],['Trang trí',['tree','flower','lantern','fountain','fence','rock','pond']]].forEach(g=>{h+=`<b>${g[0]}</b>`+g[1].map(t=>{const B=BLD[t],c=cnt(t),why=B.isle&&!unlocked(B.isle)?'Cần mở '+ISL.find(i=>i.id===B.isle).n:B.lim&&c>=B.lim?'Đã đạt giới hạn':S.gold<B.cost?'Không đủ Coins':'';return `<div class="card"><div class="row"><b>${B.n}</b><span class="mut">${B.w}×${B.h} · ${B.cost} Coins</span></div><div class="mut">${B.f}${B.lim?' Đang có '+c+'/'+B.lim+'.':''}</div><button class="btn" style="margin-top:6px" data-a="place" data-v="${t}" ${why?'disabled':''}>${why||'Đặt lên đảo'}</button></div>`}).join('')});return h}
+function shopP(){let h=tabsHdr()+`<div class="card mut">Bạn có <b>${S.gold}</b> Coins. Kiếm thêm bằng Focus (1 Coin mỗi phút đã được máy chủ xác minh) và hoàn thành nhiệm vụ (+1 Coin, tối đa 5 việc mỗi ngày).</div>`;[['Công trình',['habitat','farm','warehouse','tower','market']],['Trang trí',['tree','flower','lantern','fountain','fence','rock','pond']]].forEach(g=>{h+=`<b>${g[0]}</b>`+g[1].map(t=>{const B=BLD[t],c=cnt(t),why=B.isle&&!unlocked(B.isle)?'Cần mở '+ISL.find(i=>i.id===B.isle).n:B.lim&&c>=B.lim?'Đã đạt giới hạn':S.gold<B.cost?'Thiếu '+(B.cost-S.gold)+' Coins (cần '+B.cost+')':'';return `<div class="card"><div class="row"><b>${B.n}</b><span class="mut">${B.w}×${B.h} · ${B.cost} Coins</span></div><div class="mut">${B.f}${B.lim?' Đang có '+c+'/'+B.lim+'.':''}</div><button class="btn" style="margin-top:6px" data-a="place" data-v="${t}" ${why?'disabled':''}>${why||'Đặt lên đảo'}</button></div>`}).join('')});return h}
 const islandsP=()=>tabsHdr()+ISL.map(i=>{const ok=S.total>=i.need;return `<div class="card"><div class="row"><b>${i.n}</b><span class="mut">${i.w}×${i.h}</span></div><div class="mut">${i.d}</div><div class="mut">Phù hợp: ${i.dr}</div>${ok?'<div class="mut"><b>Đã mở khóa</b></div>':`<div class="bar"><i style="width:${Math.min(100,S.total/i.need*100)}%"></i></div><div class="mut">${S.total}/${i.need} phút Focus hợp lệ (còn ${i.need-S.total})</div>`}</div>`}).join('');
 function bldP(){const b=S.b.find(x=>x.id===sb);if(!b)return '<div class="card mut">Không tìm thấy công trình.</div>';const B=BLD[b.t],lv=b.t==='hatchery'?S.hl:b.lv,mx=B.max||1,up=b.t==='hatchery'?HUP[S.hl]:(B.up?B.up*lv:0),op={hatchery:'hatchery',farm:'farms',habitat:'dragons',warehouse:'inventory',market:'market'}[b.t];
 return `<div class="card"><div class="row"><b>${B.n}</b><span class="mut">${mx>1?'Cấp '+lv+'/'+mx+' · ':''}${B.w}×${B.h}</span></div><div class="mut">${B.f}</div>${b.t==='warehouse'?`<div class="mut">Sức chứa hiện tại ${storeCap()} (tổng)</div>`:''}${b.t==='habitat'?`<div class="mut">Rồng ${S.dragons.length}/${capacity()}</div>`:''}</div><div class="row">${op?`<button class="btn" data-tab="${op}">Mở</button>`:''}${lv<mx&&up?`<button class="btn gold" data-a="upb" data-i="${b.id}" ${S.gold>=up?'':'disabled'}>Nâng cấp ${up}${b.t==='farm'?' + '+UPF[lv-1][1]+' '+CROP[UPF[lv-1][0]].n:''}</button>`:''}<button class="btn alt" data-a="move" data-i="${b.id}">Di chuyển</button>${B.uniq?'':`<button class="btn alt" data-a="recall" data-i="${b.id}">Thu hồi +${Math.floor(B.cost/2)}</button>`}</div>`}
@@ -555,7 +558,7 @@ function mapWorld(w){
   const fc=S.b.filter(b=>b.t==='farm').length;S.plots=S.plots.slice(0,4*fc);while(S.plots.length<4*fc)S.plots.push(null);
   S.eggs=w.eggs.map(e=>{const inc=e.status==='incubating';return{id:e.id,t:EK.indexOf(e.egg_type),at:Date.parse(e.purchased_at),s:inc?local(e.hatch_started_at):0,r:inc?local(e.hatch_ready_at):0,h:0}});
   const old=new Map(S.dragons.filter(d=>d.sid).map(d=>[d.sid,d]));   // keep local-only stats (hunger, level...) per server dragon id
-  S.dragons=w.dragons.map((d,i)=>Object.assign(old.get(d.id)||{lv:d.level,xp:d.xp,ev:d.evolution,hu:80,ha:80,en:100,t:Date.now(),pet:0,hab:'',name:d.name},{id:i+1,sid:d.id,el:d.species,r:EK.indexOf(d.rarity),eg:d.egg_id}));
+  S.dragons=w.dragons.map((d,i)=>Object.assign(old.get(d.id)||{hu:80,ha:80,en:100,t:Date.now(),pet:0,hab:''},{lv:d.level,xp:d.xp,ev:d.evolution,name:d.name,id:i+1,sid:d.id,el:d.species,r:EK.indexOf(d.rarity),eg:d.egg_id}));
   S.n=S.dragons.length;S.ul=ISL.filter(i=>S.total>=i.need).length;
 }
 function mapFocus(st){
@@ -563,23 +566,52 @@ function mapFocus(st){
   const f=st.focus,prev=S.timer;
   S.timer=f?{id:f.id,task:prev&&prev.id===f.id?prev.task:'',m:f.planned_seconds/60,acc:f.elapsed_ms,last:Date.now(),run:f.state==='running'}:null;
 }
-async function sync(){const r=await Promise.all([DF.world(),DF.state()]);applyCatalog(r[0].catalog);mapWorld(r[0]);mapFocus(r[1])}
+function mapFarm(f){
+  S.ipend=f.income_pending;S.gems=f.gems;S.fcap=f.food_cap;S.food=Object.assign(Object.fromEntries(Object.keys(CROP).map(k=>[k,0])),f.food);
+  const farms=S.b.filter(b=>b.t==='farm');S.plots=S.plots.map(()=>null);
+  f.plots.forEach(p=>{const n=farms.findIndex(b=>b.id===p.building_id);if(n>=0)S.plots[n*4+p.plot_index]={c:p.crop,plantedAt:local(p.planted_at),readyAt:local(p.ready_at),harvestedAt:null}});
+  const st=new Map(f.dragon_status.map(s=>[s.dragon_id,s]));
+  S.dragons.forEach(d=>{const s=st.get(d.sid);if(s){d.hu=s.hunger;d.ha=s.happiness;d.en=100;d.t=Date.now();d.pet=s.last_pet_at?local(s.last_pet_at):0}});
+}
+const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-/i;
+function mapTasks(rows){S.tasks=rows.map(t=>({id:t.id,name:t.name,desc:t.description,pri:t.priority,cat:t.category,target:t.target_minutes,done:t.done,doneAt:t.done_at?local(t.done_at):0,created:local(t.created_at)}))}
+async function sync(){const r=await Promise.all([DF.world(),DF.state(),DF.farm(),DF.tasks.list(),DF.tasks.status?DF.tasks.status().catch(()=>null):null]);applyCatalog(r[0].catalog);mapWorld(r[0]);mapFocus(r[1]);mapFarm(r[2]);mapTasks(r[3]);S.taskRw=r[4];
+  if(!window.__tz&&DF.tz&&r[1].profile&&r[1].profile.timezone){window.__tz=1;try{const z=Intl.DateTimeFormat().resolvedOptions().timeZone;if(z&&z!==r[1].profile.timezone)DF.tz(z).catch(()=>{})}catch(e){}}
+  const a=await DF.ach();S.ach=a.all;S.gems=a.gems;if(a.earned.length){fx('Thành tích mới: +Gems');party()}}
+window.dfSync=sync;
+checkUnlock=()=>{};
+const taskRow=t=>({name:t.name,description:t.desc||'',priority:t.pri,category:t.cat,target_minutes:t.target,done:!!t.done,done_at:t.done?new Date(t.doneAt||Date.now()).toISOString():null});
+const taskAct=(n,fn)=>{const o=A[n];A[n]=async(...a)=>{const was=new Set(S.tasks.map(t=>t.id)),eid=editId;o(...a);try{await fn(a[0],was,eid)}catch(e){msg=DF.explain(e)}render()}};
+taskAct('savetask',async(_,was,eid)=>{const t=S.tasks.find(x=>x.id===eid)||S.tasks.find(x=>!UUID.test(x.id));if(!t)return;if(UUID.test(t.id))await DF.tasks.update(t.id,taskRow(t));else{const n=await DF.tasks.insert(taskRow(t));if(sel===t.id)sel=n.id;t.id=n.id}});
+taskAct('donetask',async i=>{const t=S.tasks.find(x=>x.id===i);if(!t)return;await DF.tasks.update(i,taskRow(t));if(!t.done||!UUID.test(i))return;
+  const r=await DF.tasks.claim(i);S.gold=r.coins;S.taskRw={rewarded_today:r.rewarded_today,daily_cap:r.daily_cap,reward_coins:(S.taskRw&&S.taskRw.reward_coins)||1};
+  if(r.rewarded){fx('+'+r.coins_awarded+' Coins','castle');msg='Xong nhiệm vụ: +'+r.coins_awarded+' Coin ('+r.rewarded_today+'/'+r.daily_cap+' hôm nay).'}
+  else if(r.reason==='daily_cap')msg='Hôm nay đã nhận đủ '+r.daily_cap+' thưởng nhiệm vụ. Nhiệm vụ vẫn được ghi hoàn thành.';
+  else msg='Nhiệm vụ này đã nhận thưởng trước đó.'});
+taskAct('deltask',async i=>{if(UUID.test(i))await DF.tasks.remove(i)});
+setInterval(()=>{const f=document.activeElement;if(!busy&&!(S.timer&&S.timer.run)&&!(f&&/INPUT|TEXTAREA|SELECT/.test(f.tagName)))sync().then(()=>render()).catch(()=>{})},60000);
 
 /* ---- eggs / hatchery / buildings: one RPC per action, then re-read the whole world ---- */
-const act=(name,fn)=>{A[name]=async(...a)=>{if(busy)return;busy=true;try{await fn(...a)}catch(e){msg=DF.explain(e)}busy=false;try{await sync()}catch(e){}save(false);render()}};
+const act=(name,fn)=>{A[name]=async(...a)=>{if(busy){msg='Đang xử lý thao tác trước, vui lòng đợi một chút.';render();return}busy=true;const wd=setTimeout(()=>{busy=false;msg='Máy chủ phản hồi chậm, hãy thử lại.';render()},20000);try{await fn(...a)}catch(e){msg=DF.explain(e)}clearTimeout(wd);busy=false;try{await sync()}catch(e){}save(false);render()}};
 act('buyegg',async k=>{const i=+k;await DF.buyEgg(EK[i]);msg='Đã mua '+EGGS[i].n+'. Đặt vào ổ ở Hatchery.';fx('-'+EGGS[i].price)});
 act('incubate',async id=>{await DF.incubate(id)});
 act('hatchegg',async id=>{const r=await DF.hatch(id);const d=r.dragon;setTimeout(()=>reveal({id:0,el:d.species,r:EK.indexOf(d.rarity),name:d.name,lv:1,xp:0,ev:0}),0)});
 act('upgrade',async()=>{const h=S.b.find(b=>b.t==='hatchery');if(h){await DF.upgrade(h.id);fx('Hatchery cấp '+(h.lv+1))}});
-act('upb',async i=>{const b=S.b.find(x=>x.id===i);if(!b)return;if(b.t==='farm'){msg='Nâng cấp Farm cần kho thức ăn trên máy chủ (module sau).';return}await DF.upgrade(i);fx('Cấp '+(b.lv+1))});
+act('upb',async i=>{const b=S.b.find(x=>x.id===i);if(!b)return;await DF.upgrade(i);fx('Cấp '+(b.lv+1))});
 act('recall',async i=>{await DF.recall(i);tab=null;msg='Đã thu hồi công trình (hoàn 50% giá).'});
 act('confirm',async()=>{if(!bm)return;const m=bm;if(m.id)await DF.move(m.id,m.x,m.y,!!m.r);else await DF.place(m.t,m.x,m.y,!!m.r);bm=null;tab=null;msg=m.id?'Đã lưu vị trí.':'Đã xây '+BLD[m.t].n+'.'});
-const LOCKED='Nông trại, chợ và thu nhập rồng chưa nối với máy chủ nên đang khóa ở chế độ online. Coins hiện chỉ đến từ Focus đã được máy chủ xác minh.';
-const _rp=renderPanel;renderPanel=function(){_rp();const b=document.querySelector('#body');if(!b)return;const lk=b.querySelectorAll('[data-a="plant"],[data-a="sell"],[data-a="collect"]');lk.forEach(x=>{x.disabled=true;x.title='Chưa nối máy chủ'});if(lk.length&&!b.querySelector('[data-lock]'))b.insertAdjacentHTML('afterbegin','<div class="card mut" data-lock>'+LOCKED+'</div>')};
-['sell','plant','collect'].forEach(n=>{A[n]=()=>say('Nông trại, chợ và thu nhập rồng chưa nối với máy chủ (module sau). Coins hiện chỉ đến từ Focus đã được máy chủ xác minh.')});
+const farmOf=i=>S.b.filter(b=>b.t==='farm')[i>>2],dr=id=>S.dragons.find(x=>x.id==id);
+act('plant',async(i,c)=>{i=+i;const f=farmOf(i);if(f){await DF.plant(f.id,i&3,c);fx('-'+CROP[c].seed)}});
+act('harvest',async i=>{i=+i;const f=farmOf(i);if(!f)return;const r=await DF.harvest(f.id,i&3);fx('+'+r.harvested+' '+CROP[r.crop].n);msg=r.inventory_full?'Kho đầy: chỉ nhận được '+r.harvested+' phần.':''});
+act('sell',async c=>{await DF.sell(c,10)});
+act('gemfood',async()=>{await DF.gemFood()});
+act('collect',async()=>{const r=await DF.claim();S.col=Date.now();fx('+'+r.paid+' Coins')});
+act('feed',async(id,c)=>{const d=dr(id);if(!d)return;const r=await DF.feed(d.sid,c);dact(d,'eat',2500);msg='';if(r.leveled_up){fx('Lên cấp '+r.dragon_level);dact(d,'fire',3000);party()}});
+act('pet',async id=>{const d=dr(id);if(d){await DF.pet(d.sid);fx('+vui')}});
+act('evolve',async id=>{const d=dr(id);if(!d||!evc)return;await DF.evolve(d.sid);evc=false;dact(d,'fly',4000);msg=d.name+' đã tiến hóa!';party()});
 
 /* ---- focus: the server clock decides what counts; this page only displays ---- */
-A.start=async m=>{m=Math.floor(+m);if(S.timer||busy||!(m>=1&&m<=180))return;busy=true;try{const f=await DF.focus.start(m,null);S.timer={id:f.id,task:S.tasks.some(x=>x.id===sel&&!x.done)?sel:'',m,acc:f.elapsed_ms,last:Date.now(),run:true};msg=''}catch(e){msg=DF.explain(e)}busy=false;save(false);render()};
+A.start=async m=>{m=Math.floor(+m);if(S.timer||busy||!(m>=1&&m<=180))return;busy=true;try{const f=await DF.focus.start(m,UUID.test(sel)?sel:null);S.timer={id:f.id,task:S.tasks.some(x=>x.id===sel&&!x.done)?sel:'',m,acc:f.elapsed_ms,last:Date.now(),run:true};msg=''}catch(e){msg=DF.explain(e)}busy=false;save(false);render()};
 A.pause=async()=>{const t=S.timer;if(!t||!t.run||busy)return;busy=true;try{const f=await DF.focus.pause(t.id);t.acc=f.elapsed_ms;t.run=false}catch(e){msg=DF.explain(e)}busy=false;save(false);render()};
 A.resume=async()=>{const t=S.timer;if(!t||t.run||busy)return;busy=true;try{const f=await DF.focus.resume(t.id);t.acc=f.elapsed_ms;t.last=Date.now();t.run=f.state==='running'}catch(e){msg=DF.explain(e)}busy=false;save(false);render()};
 A.giveup=async()=>{const t=S.timer;if(!t||busy)return;busy=true;try{await DF.focus.cancel(t.id);S.sessions.push({id:t.id,task:t.task,m:Math.floor(t.acc/6e4),st:'cancel',coins:0,at:Date.now()});S.timer=null;msg='Đã hủy phiên: phần chưa hoàn thành không được thưởng.'}catch(e){msg=DF.explain(e)}busy=false;save(false);render()};

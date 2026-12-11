@@ -8,4 +8,9 @@ su postgres -c "psql -q -c 'drop database if exists dftest' -c 'create database 
 su postgres -c "psql -q -d dftest -v ON_ERROR_STOP=1 -f $HERE/stub_auth.sql"
 for f in "$MIG"/*.sql; do echo "migration: $(basename "$f")"; su postgres -c "psql -q -d dftest -v ON_ERROR_STOP=1 -f $f" 2>&1 | grep -v NOTICE || true; done
 python3 "$HERE/module2_rpc_test.py"
+python3 "$HERE/module3_farm_ledger_test.py"
+python3 "$HERE/module4_farm_care_test.py"
+python3 "$HERE/module5_upgrade_income_ach_test.py"
+python3 "$HERE/module6_fixes_test.py"
+python3 "$HERE/module7_tasks_islands_test.py"
 (cd "$HERE/e2e" && npm i --no-audit --no-fund >/dev/null && node bridge_e2e.js && node offline_check.js)

@@ -37,7 +37,7 @@ dragon-focus/
 - **Online** (mở qua trang chủ của app, sau khi đăng nhập): `main.ts` đăng nhập Supabase, nhúng prototype trong iframe và cung cấp cầu nối `window.DF`. Ở chế độ này **máy chủ là nguồn sự thật** cho: thời gian Focus + Coins, trứng, Hatchery, rồng (danh tính), công trình và mở khóa đảo.
 - **Offline** (mở thẳng `/prototype.html`): không có cầu nối, mọi thứ vẫn chạy bằng localStorage như cũ. Chỉ để thử/demo, không cấp Coin thật.
 
-Online, các phần **chưa** nối server nên bị khóa hoặc chỉ lưu cục bộ: nông trại/chợ/thu nhập rồng (nút Bán/Gieo/Thu bị chặn để không tạo Coins giả), nâng cấp Farm (cần kho thức ăn), cho ăn/lên cấp/tiến hóa rồng, nhiệm vụ, thành tích.
+Online, nông trại, chợ, thu nhập rồng, cho ăn, vuốt ve và tiến hóa đều đi qua RPC (migration 007-010). Nâng cấp Farm (trừ thức ăn), nhiệm vụ và thành tích cũng do máy chủ xử lý (migration 011).
 
 ## Áp dụng Supabase
 
@@ -64,7 +64,7 @@ Giá, thời gian ấp, tỷ lệ loài, kích thước công trình, hình họ
 
 ### Chạy bộ kiểm thử
 
-`bash supabase/tests/run-tests.sh` (cần PostgreSQL cục bộ, python3, node). Script cài sạch cả 6 migration lên một DB tạm với schema `auth` giả lập, rồi chạy: 72 kiểm tra SQL (quyền, RLS, idempotency, đua tranh song song) và 25 kiểm tra end-to-end (nạp `prototype.html` vào jsdom, nối với RPC thật).
+`bash supabase/tests/run-tests.sh` (cần PostgreSQL cục bộ, python3, node). Script cài sạch cả 6 migration lên một DB tạm với schema `auth` giả lập, rồi chạy: 72 kiểm tra SQL (quyền, RLS, idempotency, đua tranh song song), 13 kiểm tra sổ cái nông trại/thu nhập rồng và 27 kiểm tra end-to-end (nạp `prototype.html` vào jsdom, nối với RPC thật).
 
 ### Lưu ý nâng cấp database đã tồn tại
 
@@ -90,7 +90,7 @@ Không gửi trực tiếp toàn bộ object localStorage lên RPC. Frontend c�
 
 Chưa thể coi là production-ready:
 - Giao diện game cũ chưa được refactor hoàn toàn; nó còn dùng localStorage và cơ chế lưu trữ cũ.
-- Chưa có backend cho farm, kho thức ăn, thu hoạch, thu nhập rồng, cho ăn/lên cấp/tiến hóa rồng, nhiệm vụ, thành tích (nút liên quan bị khóa khi online hoặc chỉ lưu cục bộ).
+- Online, Focus, trứng, Hatchery, công trình, nông trại, chợ thức ăn, chăm/tiến hóa rồng, thu nhập rồng, nhiệm vụ và thành tích đều đi qua RPC (migration 006–012) và có test. Những phần khác của prototype (ví dụ cài đặt hiển thị, âm thanh, chọn nhà ở cho từng rồng) chưa được kiểm tra riêng và có thể vẫn lưu cục bộ; hãy rà trước khi coi là đã lên server.
 - Đã kiểm thử trên PostgreSQL 16 thật (RLS, quyền, concurrency, idempotency) nhưng **chưa** chạy trên một project Supabase thật: chưa thử OAuth, backup, deploy, `auth.uid()` thật, extension/phiên bản Supabase cụ thể.
 - Rồng tạo từ trứng ở chế độ online giữ chỉ số cục bộ (đói, vui, cấp...) trong localStorage; đổi trình duyệt sẽ mất các chỉ số này cho tới khi module rồng được đưa lên server.
 - Heartbeat Focus chạy mỗi 15 giây trong tab. Tab bị trình duyệt làm chậm nặng ở nền có thể bị server tạm dừng phiên sau 120 giây (đúng thiết kế: chỉ tính thời gian có heartbeat).

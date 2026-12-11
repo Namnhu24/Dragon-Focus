@@ -111,7 +111,7 @@ w=json.loads(one(f"select public.get_world()") if False else js("select public.g
 chk("world: slots 3, capacity 4+...", w["hatchery_slots"]==3 and w["dragon_capacity"]==4+0 or w["dragon_capacity"]>=4, (w["hatchery_slots"],w["dragon_capacity"]))
 e,_=rpc(A,f"public.upgrade_building('{K()}','{hab}')"); e,_=rpc(A,f"public.upgrade_building('{K()}','{hab}')"); chk("max level enforced", e=="max_level", e)
 farm=one(f"select id from buildings where user_id='{A}' and type='farm' limit 1")
-e,_=rpc(A,f"public.upgrade_building('{K()}','{farm}')"); chk("farm upgrade blocked until food module", e=="upgrade_needs_food_module", e)
+e,_=rpc(A,f"public.upgrade_building('{K()}','{farm}')"); chk("farm upgrade without food is rejected", e=="insufficient_food", e)
 e,_=rpc(B,f"public.upgrade_building('{K()}','{hab}')"); chk("upgrade other's building rejected", e=="not_found", e)
 # recall
 cas=one(f"select id from buildings where user_id='{A}' and type='castle'")

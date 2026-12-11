@@ -22,6 +22,9 @@ function exposeBridge() {
     buyEgg: api.buyEgg, incubate: api.incubateEgg, hatch: api.hatchEgg,
     place: api.placeBuilding, move: api.moveBuilding, upgrade: api.upgradeBuilding, recall: api.recallBuilding,
     focus: { start: api.startFocus, heartbeat: api.heartbeatFocus, pause: api.pauseFocus, resume: api.resumeFocus, cancel: api.cancelFocus, complete: api.completeFocus },
+    farm: api.getFarm, plant: api.plantCrop, harvest: api.harvestCrop, sell: api.sellFood, gemFood: api.gemFood,
+    feed: api.feedDragon, pet: api.petDragon, evolve: api.evolveDragon, claim: api.claimIncome,
+    tasks: { list: api.listTasks, insert: api.insertTask, update: api.updateTask, remove: api.removeTask, claim: api.claimTaskReward, status: api.taskRewardStatus }, tz: api.setTimezone, ach: api.claimAchievements,
     explain: api.explainError,
   };
 }

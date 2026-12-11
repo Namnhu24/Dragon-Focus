@@ -1,0 +1,37 @@
+import sys,json,uuid
+import os
+exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'module2_rpc_test.py')).read().split("A = newuser")[0])
+U=newuser("farm")
+psql(f"select private.wallet_apply('{U}','coins',5000,'focus_reward','test','f1',null)", role=False)
+fid=one(f"select id from buildings where user_id='{U}' and type='farm'")
+crop=json.loads(one("select jsonb_object_keys(value) from game_config where key='crops' limit 1") and "{}") if False else one("select jsonb_object_keys(value) from game_config where key='crops' limit 1")
+print("farm",fid,"crop",crop)
+def r(call):
+    e,x=rpc(U,call); return e,x
+def ready(): psql(f"update farm_plots set planted_at=planted_at-interval '2 days', ready_at=ready_at-interval '2 days' where user_id='{U}' and harvested_at is null", role=False)
+e,_=r(f"public.plant_crop('{K()}','{fid}',0,'{crop}')"); chk("plant plot 0 (first time)", e is None, e)
+ready(); e,_=r(f"public.harvest_crop('{K()}','{fid}',0)"); chk("harvest plot 0", e is None, e)
+e,_=r(f"public.plant_crop('{K()}','{fid}',0,'{crop}')"); chk("REPLANT same plot after harvest (the screenshot case)", e is None, e)
+ready(); r(f"public.harvest_crop('{K()}','{fid}',0)")
+q=one(f"select coalesce(quantity,0) from food_inventory where user_id='{U}' and crop='{crop}'")
+print("food qty",q)
+e,_=r(f"public.sell_food('{K()}','{crop}',1)"); chk("sell food (1st)", e is None, e)
+e,_=r(f"public.sell_food('{K()}','{crop}',1)"); chk("sell food again (2nd, same crop)", e is None, e)
+e,_=r(f"public.buy_food('{K()}','{crop}',1)"); chk("buy food (1st)", e is None, e)
+e,_=r(f"public.buy_food('{K()}','{crop}',1)"); chk("buy food again (2nd, same crop)", e is None, e)
+psql(f"select private.wallet_apply('{U}','gems',50,'focus_reward','test','g1',null)", role=False)
+e,_=r(f"public.gem_food('{K()}')"); chk("gem food (1st)", e is None, e)
+e,_=r(f"public.gem_food('{K()}')"); chk("gem food again (2nd)", e is None, e)
+# idempotent retry must still return the same result and charge once
+k=K(); e1,a=r(f"public.buy_food('{k}','{crop}',1)"); c1=one(f"select coins from wallets where user_id='{U}'"); e2,b=r(f"public.buy_food('{k}','{crop}',1)"); c2=one(f"select coins from wallets where user_id='{U}'")
+chk("same key retried: same result, charged once", e1 is None and a==b and c1==c2, (e1,e2,c1,c2))
+# income: two claims on the same day (needs a dragon)
+eid=str(uuid.uuid4());did=str(uuid.uuid4())
+psql(f"insert into eggs(id,user_id,egg_type,status,hatched_at) values ('{eid}','{U}','common','hatched',now()); insert into dragons(id,user_id,egg_id,species,rarity,name) values ('{did}','{U}','{eid}','fire','common','Test'); select private.ensure_dragon_status('{U}')", role=False)
+for n in (1,2):
+    psql(f"update dragon_status set last_income_at=now()-interval '3 days' where dragon_id='{did}'", role=False)
+    c0=int(one(f"select coins from wallets where user_id='{U}'"));e,x=r(f"public.claim_income('{K()}')")
+    chk(f"claim income #{n} on the same day pays and does not crash", e is None and x["paid"]>0 and x["coins"]==c0+x["paid"], (e,x))
+chk("ledger matches wallet after all of the above", one(f"select (select coins from wallets where user_id='{U}') = (select sum(amount) from game_transactions where user_id='{U}' and currency='coins')")=="t")
+print(f"\n{ok} passed, {bad} failed")
+import sys; sys.exit(1 if bad else 0)
